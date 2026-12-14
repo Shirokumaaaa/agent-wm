@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>语义超平面水印：数据、算法与实验流程</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},chtml:{matchFontHeight:false}};</script>
+<script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{
+  --ink:#172b3a;--muted:#647887;--paper:#f4f7f8;--white:#fff;
+  --navy:#102c3d;--blue:#1f6277;--teal:#178577;--mint:#dff3ed;
+  --gold:#d58b37;--gold-wash:#fff4e3;--line:#d9e3e8;--soft:#edf3f5;
+  --red:#a64c40;--shadow:0 16px 44px rgba(21,50,65,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#176f83;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:#0d4656}
+code,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.skip{position:absolute;left:-9999px;top:auto}
+.skip:focus{left:14px;top:14px;background:#fff;padding:10px;z-index:9}
+.shell{max-width:1480px;margin:auto;padding:30px 34px 70px}
+.cover{position:relative;overflow:hidden;color:#f4fafb;background:linear-gradient(117deg,#102b3a 0%,#174b5d 60%,#137c75 100%);border-radius:22px;padding:56px 62px 48px;box-shadow:var(--shadow)}
+.cover:before,.cover:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.11);border-radius:50%;pointer-events:none}
+.cover:before{width:560px;height:560px;right:-100px;top:-310px}
+.cover:after{width:410px;height:410px;right:28px;top:-240px}
+.kicker{display:flex;gap:10px;align-items:center;color:#b8d5dc;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:750}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:#f0b765;box-shadow:0 0 0 5px rgba(240,183,101,.13)}
+.cover h1{position:relative;z-index:1;max-width:850px;margin:23px 0 13px;font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:clamp(34px,5vw,57px);line-height:1.22;letter-spacing:-.025em}
+.subtitle{max-width:760px;color:#d2e2e6;font-size:18px;margin:0}
+.cover-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:27px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 11px;color:#e2eef0;font-size:12px;background:rgba(255,255,255,.06)}
+.cover-note{position:relative;z-index:1;max-width:850px;margin:32px 0 0;border-left:3px solid #f0b765;padding:4px 0 4px 16px;color:#e4eff0;font-size:14px}
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:30px;align-items:start;margin-top:26px}
+.toc{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px 16px;box-shadow:0 6px 24px rgba(21,50,65,.04)}
+.toc-title{font-size:11px;color:#8395a0;text-transform:uppercase;letter-spacing:.12em;font-weight:800;padding:0 10px 11px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:#526977;text-decoration:none;font-size:13px;line-height:1.45}
+.toc a:hover{background:#eef5f5;color:#155c69}
+.toc .toc-sub{padding-left:22px;font-size:12px;color:#768993}
+.toc-foot{border-top:1px solid var(--line);margin-top:13px;padding:12px 10px 0;color:#8a9aa3;font-size:11px}
+.content{min-width:0}
+section{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:34px 38px;margin:0 0 20px;box-shadow:0 6px 24px rgba(21,50,65,.035);scroll-margin-top:20px}
+.section-head{display:flex;gap:15px;align-items:flex-start;margin-bottom:21px}
+.section-no{display:grid;place-items:center;flex:0 0 39px;height:39px;border-radius:11px;background:#e8f3f3;color:#176c70;font-weight:800;font-size:14px}
+.section-head h2{margin:0;color:var(--navy);font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:25px;line-height:1.35}
+.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+h3{margin:28px 0 9px;color:#214957;font-size:17px}
+h4{margin:0 0 7px;color:#214957;font-size:14px}
+p{margin:10px 0}
+ul,ol{padding-left:23px}
+li{padding-left:3px;margin:6px 0}
+.lead{font-size:17px;color:#334e5c}
+.small{color:var(--muted);font-size:13px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7a8d98;font-weight:800}
+.callout{margin:18px 0;border-radius:12px;padding:15px 18px;border:1px solid #d8e8e8;background:#f1f8f7}
+.callout strong{color:#155c62}
+.callout.warn{background:var(--gold-wash);border-color:#f2dfbf}
+.callout.warn strong{color:#80551e}
+.callout.caution{background:#fdf1ef;border-color:#f0d7d2}
+.callout.caution strong{color:#8c4138}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfc}
+.card .number{font-size:25px;font-weight:780;letter-spacing:-.04em;color:#175f68;line-height:1.1}
+.card .label{margin-top:7px;font-size:12px;color:#687e8a}
+.card .detail{margin-top:7px;font-size:11px;color:#91a0a8}
+.flow-wrap{margin:22px 0 9px;background:#f7fafb;border:1px solid #e2e9ec;border-radius:14px;padding:18px}
+.flow-wrap svg{display:block;width:100%;height:auto}
+.flow-caption{margin:9px 2px 0;color:#7c8e98;font-size:11px}
+.step-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}
+.step{position:relative;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:16px 14px;background:#fff}
+.step .n{font-size:10px;font-weight:850;letter-spacing:.12em;color:#198175}
+.step h4{margin-top:7px}
+.step p{margin:5px 0 0;color:#687c87;font-size:12px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px;line-height:1.55}
+th,td{padding:11px 12px;border-bottom:1px solid #e3e9ec;text-align:left;vertical-align:top}
+th{background:#f1f6f7;color:#395965;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;margin:15px 0}
+.table-wrap table{margin:0}
+.table-wrap td:first-child{font-weight:650;color:#284e5b}
+.equation{overflow-x:auto;margin:13px 0;padding:16px 19px;background:#eaf4f8;color:#173d50;border:1px solid #cfe1e9;border-left:4px solid #3989a1;border-radius:11px;font:16px/1.8 Georgia,"Noto Serif SC","Songti SC",serif}
+.equation .hint{display:block;margin-top:7px;color:#56717e;font:12px/1.65 Inter,-apple-system,sans-serif}
+.definition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.definition{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fbfcfd;font-size:13px}
+.definition strong{display:block;margin-bottom:3px;color:#176c70;font-family:Georgia,"Noto Serif SC","Songti SC",serif;font-size:15px}
+.prompt-box{margin:15px 0;padding:17px 19px;border:1px solid #eadcc2;border-left:4px solid #d58b37;border-radius:11px;background:#fff9ef;color:#4d4437}
+.prompt-box p{margin:5px 0;font-size:13px}
+.case-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.case-step{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fcfdfd}
+.case-step .n{font-size:10px;font-weight:850;letter-spacing:.1em;color:#198175}
+.case-step h4{margin-top:7px}
+.case-step p{margin:5px 0 0;color:#687c87;font-size:12px;line-height:1.6}
+.trajectory{overflow-x:auto;margin:12px 0;padding:15px 18px;border-radius:10px;background:#f2f6f7;color:#294754;font:12px/1.65 "SFMono-Regular",Consolas,monospace}
+.query-record{margin:14px 0;border:1px solid var(--line);border-radius:11px;background:#f8fafb;padding:12px 16px}
+.query-record summary{cursor:pointer;color:#245664;font-weight:700;font-size:13px}
+.query-record pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 4px;color:#36515e;font:12px/1.65 "SFMono-Regular",Consolas,monospace}
+.rewrite-demo{margin:22px 0;padding:20px;background:#f7fafb;border:1px solid #dce7ea;border-radius:14px}
+.demo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}
+.demo-head h4{margin:0;color:#1e4c5c;font-size:16px}
+.demo-head p{margin:4px 0 0;color:#69808b;font-size:12px}
+.demo-controls{display:flex;flex-wrap:wrap;gap:7px}
+.demo-controls button{border:1px solid #cbdde2;border-radius:8px;background:#fff;color:#245664;padding:7px 10px;font:600 12px/1.2 Inter,-apple-system,sans-serif;cursor:pointer}
+.demo-controls button:hover{background:#eaf4f5}
+.demo-controls button:focus-visible{outline:3px solid rgba(31,98,119,.25);outline-offset:2px}
+.demo-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);gap:14px;align-items:stretch}
+.demo-sentence-list{display:grid;gap:8px}
+.demo-sentence{--sentence-color:#4684bd;border:1px solid #dfe7ea;border-left:5px solid var(--sentence-color);border-radius:10px;padding:10px 12px;background:#fff;transition:box-shadow .25s ease,transform .25s ease,border-color .25s ease}
+.demo-sentence[data-sentence="1"]{--sentence-color:#dd7844}
+.demo-sentence[data-sentence="2"]{--sentence-color:#2c9a7e}
+.demo-sentence[data-sentence="3"]{--sentence-color:#8a69b1}
+.demo-sentence.selected{box-shadow:0 0 0 3px rgba(213,139,55,.25);transform:translateX(3px);border-color:#e2b76d}
+.demo-sentence.rewritten{box-shadow:0 0 0 3px rgba(23,133,119,.18)}
+.demo-sentence p{margin:0 0 7px;color:#2d4855;font-size:12px;line-height:1.55}
+.demo-sentence .sentence-id{display:inline-block;margin-right:6px;color:var(--sentence-color);font-weight:850;font-size:10px;letter-spacing:.04em}
+.sentence-deficit{float:right;color:#7a8c94;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
+.score-row{display:grid;grid-template-columns:85px minmax(80px,1fr) 48px;gap:7px;align-items:center;margin-top:4px;font-size:10px;color:#6a7e87}
+.score-row strong{font-size:10px;color:#47616c}
+.score-value{font-variant-numeric:tabular-nums;text-align:right;color:#385765}
+.score-track{height:11px;position:relative;border-radius:99px;background:#e8eef0;overflow:hidden}
+.score-track .score-zone{position:absolute;left:48%;right:0;top:0;bottom:0;background:rgba(46,157,126,.16)}
+.score-track .score-zero{position:absolute;left:40%;top:-2px;bottom:-2px;width:1px;background:#83959c;z-index:2}
+.score-track .score-gamma{position:absolute;left:48%;top:-2px;bottom:-2px;border-left:1px dashed #24836d;z-index:2}
+.score-fill{position:absolute;top:2px;height:7px;border-radius:99px;background:var(--sentence-color);z-index:1;transition:left .8s cubic-bezier(.2,.75,.25,1),width .8s cubic-bezier(.2,.75,.25,1)}
+.demo-track-key{display:flex;justify-content:space-between;margin:3px 54px 0 92px;color:#91a0a7;font-size:9px}
+.demo-plot{min-width:0;border:1px solid #dfe8eb;border-radius:11px;background:#fff;padding:10px}
+.demo-plot svg{display:block;width:100%;height:auto}
+.demo-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.demo-stat{border:1px solid #dfe7ea;border-radius:9px;padding:10px 12px;background:#fff}
+.demo-stat span{display:block;color:#758991;font-size:10px}
+.demo-stat strong{display:block;margin-top:3px;color:#285665;font-size:15px;font-variant-numeric:tabular-nums}
+.demo-status{margin:12px 0 0;padding:11px 13px;border-radius:9px;border:1px solid #dce6e8;background:#fff;color:#526c77;font-size:12px}
+.demo-status.is-success{border-color:#b9dfd0;background:#eff8f4;color:#276b59}
+.demo-footnote{margin:12px 0 0;color:#758891;font-size:11px}
+.candidate{margin:12px 0;padding:15px 18px;background:#f0f8f5;border:1px solid #cfe6dc;border-radius:11px;color:#244a3f}
+.eq-row{display:flex;flex-wrap:wrap;gap:11px;margin:12px 0}
+.eq-row .equation{flex:1 1 270px;margin:0}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:#eaf4f2;color:#287568;font-size:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.tag.gold{background:#fff2dc;color:#94621d}
+.tag.gray{background:#eef1f3;color:#667985}
+.tag.red{background:#fbecea;color:#a0493e}
+.method-card{border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:12px 0;background:#fcfdfd}
+.method-card h3{margin:0 0 7px}
+.pseudocode{counter-reset:line;list-style:none;padding:0;margin:12px 0}
+.pseudocode li{counter-increment:line;display:grid;grid-template-columns:27px 1fr;gap:10px;margin:0;padding:8px 0;border-bottom:1px solid #edf1f2}
+.pseudocode li:before{content:counter(line,decimal-leading-zero);color:#1b8275;font:700 10px "SFMono-Regular",Consolas,monospace;padding-top:4px}
+.pseudocode li:last-child{border:0}
+.meter{height:8px;background:#edf1f2;border-radius:99px;overflow:hidden;margin:7px 0}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#36a88f,#e9b463)}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.note{color:#7d8e98;font-size:11px}
+.badge-row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.big-quote{font:20px/1.5 Georgia,"Noto Serif SC","Songti SC",serif;color:#244957;border-left:3px solid var(--gold);padding:4px 0 4px 16px;margin:18px 0}
+footer{padding:20px 4px 0;color:#7b8b94;font-size:11px;text-align:center}
+@media(max-width:1000px){.shell{padding:18px}.layout{grid-template-columns:1fr}.toc{position:relative;top:0;display:flex;flex-wrap:wrap;gap:3px;padding:12px}.toc-title,.toc-foot{display:none}.toc a{display:inline-block}.toc .toc-sub{padding-left:10px}.cover{padding:42px 36px}}
+@media(max-width:700px){.shell{padding:10px}.cover{border-radius:16px;padding:32px 24px}.cover h1{font-size:35px}.subtitle{font-size:15px}.layout{gap:14px;margin-top:14px}.toc{max-height:140px;overflow:auto}section{padding:24px 20px;border-radius:14px}.section-head h2{font-size:21px}.cards{grid-template-columns:1fr 1fr}.step-grid{grid-template-columns:1fr 1fr}.split,.definition-grid{grid-template-columns:1fr}.case-grid{grid-template-columns:1fr 1fr}.flow-wrap{padding:8px}.equation{font-size:12px}}
+@media(max-width:900px){.demo-layout{grid-template-columns:1fr}.demo-plot{max-width:560px;width:100%;margin:auto}}
+@media(max-width:700px){.demo-head{display:block}.demo-controls{margin-top:10px}.score-row{grid-template-columns:78px minmax(70px,1fr) 46px}.demo-track-key{margin-left:85px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:440px){.cards,.case-grid{grid-template-columns:1fr}.step-grid{grid-template-columns:1fr}.cover-meta{gap:6px}.pill{font-size:10px}}
+@media print{body{background:#fff}.shell{max-width:none;padding:0}.cover{border-radius:0;box-shadow:none;print-color-adjust:exact}.layout{display:block}.toc{display:none}section{box-shadow:none;break-inside:avoid;margin-bottom:10px;padding:22px;border-radius:0}.flow-wrap,.equation{print-color-adjust:exact}a{color:inherit;text-decoration:none}footer{display:none}}
+
+/* SWE dataset selection tab */
+.research-tabs{display:flex;gap:8px;margin:24px 0 0;border-bottom:1px solid var(--line);padding:0 4px 9px;flex-wrap:wrap}
+.research-tabs button{font:650 14px/1.45 inherit;font-family:inherit;font-size:14px;font-weight:650;border:1px solid var(--line);background:#fff;color:#526977;padding:10px 17px;border-radius:9px;cursor:pointer}
+.research-tabs button[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:white}
+.research-tabs button:focus-visible{outline:3px solid #7cb6b5;outline-offset:2px}
+.tab-panel[hidden]{display:none!important}.swe-panel .layout{margin-top:20px}.swe-panel .metric-line{display:flex;align-items:center;gap:10px;margin:8px 0}.swe-panel .metric-name{width:145px;flex-shrink:0;font-size:12px;font-weight:650}.swe-panel .metric-track{flex:1;background:#edf3f5;height:13px;border-radius:99px;overflow:hidden}.swe-panel .metric-bar{height:100%;border-radius:99px;background:#178577}.swe-panel .metric-value{width:52px;text-align:right;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}.swe-panel .dataset-links{font-size:13px;color:var(--muted);margin:10px 0}.swe-panel .dataset-links a{margin-right:14px}.swe-panel .table-wrap td{min-width:90px}.swe-panel .table-wrap td:first-child{min-width:130px}
+@media(max-width:700px){.swe-panel .metric-name{width:110px}.research-tabs button{padding:8px 12px}}
+
+
+/* Expanded SWE dataset visual appendix */
+.ds-chart{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8fbfb;break-inside:avoid}.ds-chart figcaption{font-weight:750;color:#244957;font-size:15px;margin-bottom:12px}.ds-row{display:grid;grid-template-columns:minmax(125px,1.05fr) minmax(70px,2fr) 86px;align-items:center;gap:10px;margin:9px 0;font-size:12px}.ds-row b,.ds-pair span{font-variant-numeric:tabular-nums;text-align:right;color:#214957}.ds-track{height:15px;background:#e1eaed;border-radius:4px;overflow:hidden}.ds-track>div{height:100%;border-radius:4px;min-width:0}.ds-note{color:#647887;font-size:11px;margin:12px 0 0}.ds-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.ds-steps>div{background:#f7fafb;border:1px solid var(--line);border-radius:10px;padding:13px}.ds-steps span{font-size:11px;color:#178577;font-weight:800;display:block;margin-bottom:5px}.ds-steps strong{font-size:13px;color:#244957}.ds-steps p{font-size:12px;color:#647887;margin:5px 0 0}.ds-pair{display:grid;grid-template-columns:112px 1fr 108px;gap:10px;align-items:center;margin:12px 0;font-size:12px}.ds-pair-bars{display:grid;gap:4px}.ds-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:#647887}.ds-legend i{width:10px;height:10px;background:#91a5b4;border-radius:2px}.ds-legend i:nth-of-type(2){background:#207f76;margin-left:10px}.ds-form{padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8fbfb}.ds-form label{display:grid;grid-template-columns:1fr 68px;gap:10px;font-size:12px;margin:12px 0;align-items:center}.ds-form input{grid-column:1/-1;width:100%;accent-color:#207f76}.ds-form output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.ds-form .ds-result{font-size:26px;color:#175f68;font-weight:800}.ds-source{font-size:12px;color:#647887}.ds-splitbar{display:flex;height:34px;overflow:hidden;border-radius:7px;margin:12px 0}.ds-splitbar>div{display:grid;place-items:center;color:white;font-size:11px;font-weight:700;white-space:nowrap}.ds-legendwrap{display:flex;flex-wrap:wrap;gap:10px;color:#647887;font-size:12px}.ds-legendwrap span:before{content:'';display:inline-block;width:10px;height:10px;background:var(--c);border-radius:2px;margin-right:5px}.ds-small{font-size:12px;color:#647887}.ds-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.ds-kpi>div{border:1px solid var(--line);border-radius:10px;padding:12px}.ds-kpi b{font-size:22px;color:#175f68;display:block}.ds-kpi span{font-size:11px;color:#647887}@media(max-width:700px){.ds-steps{grid-template-columns:1fr 1fr}.ds-row{grid-template-columns:100px 1fr 66px;gap:6px;font-size:11px}.ds-pair{grid-template-columns:70px 1fr 82px;gap:5px;font-size:10px}.ds-chart{padding:12px}.ds-kpi{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="shell">
+<header class="cover">
+  <div class="kicker"><span class="dot"></span> 研究方法与实验结果</div>
+  <h1>基于语义超平面与句子级投影的文本水印</h1>
+  <p class="subtitle">描述软件任务轨迹的构造、秘密编码、响应改写与有序符号检测，并汇总同任务模型回归结果。</p>
+  <div class="cover-meta">
+    <span class="pill">数据：软件工程任务与执行轨迹</span>
+    <span class="pill">文本表示：384 维英文句向量</span>
+    <span class="pill">实验配置：2 平面与 4 平面</span>
+  </div>
+  <p class="cover-note"><strong>方法范围：</strong>查询文本用于选择秘密编码；超平面投影、响应改写和命中判定均作用于响应文本。</p>
+</header>
+
+<div class="research-tabs" role="tablist" aria-label="研究文档页签">
+<button type="button" id="tab-method" role="tab" aria-selected="true" aria-controls="method-panel">水印方法与实验流程</button>
+<button type="button" id="tab-swe" role="tab" aria-selected="false" aria-controls="swe-selection" tabindex="-1">SWE 数据集选型</button>
+</div>
+<div class="tab-panel" id="method-panel" role="tabpanel" aria-labelledby="tab-method">
+<div class="layout">
+<nav class="toc" aria-label="章节目录">
+  <div class="toc-title">章节</div>
+  <a href="#overview">摘要与流程</a>
+  <a href="#data">01 · 数据与实验对象</a>
+  <a class="toc-sub" href="#computer-use">Computer-use 路径</a>
+  <a href="#encoding">02 · 秘密编码与超平面</a>
+  <a href="#embedding">03 · 向量化与投影</a>
+  <a href="#rewrite">04 · 定向改写</a>
+  <a href="#detection">05 · 命中与统计</a>
+  <a href="#results">06 · 实验结果</a>
+  <a href="#limits">07 · 适用范围与局限</a>
+  <a href="#case-study">08 · 示范案例</a>
+  <a href="#scale-evaluation">09 · 大规模实验与评价</a>
+</nav>
+
+<main id="main" class="content">
+<section id="overview">
+  <div class="section-head">
+    <div class="section-no">00</div>
+    <div><h2>摘要与流程</h2><p>检测对象是软件任务轨迹末尾的自然语言回答。</p></div>
+  </div>
+  <p class="lead">每条样本由任务问题和终态回答构成。水印 bit 串先转换为一组秘密编码；问题文本的向量决定本条样本使用哪个编码，该编码再派生多个随机超平面。回答被切分为句子并分别向量化，计算其在各超平面上的平均投影。未达到目标符号模式时，系统按投影缺口排序并尝试改写部分句子。最终检测依据是平均投影形成的有序符号串。</p>
+  <div class="cards">
+    <div class="card"><div class="number">384</div><div class="label">句向量维度</div><div class="detail">问题与回答采用同一模型</div></div>
+    <div class="card"><div class="number">2</div><div class="label">主实验超平面数</div><div class="detail">目标符号顺序为正、负</div></div>
+    <div class="card"><div class="number">64</div><div class="label">高预算探索上限</div><div class="detail">常规改写流程最多 10 轮</div></div>
+  </div>
+  <div class="flow-wrap">
+    <svg viewBox="0 0 1000 306" role="img" aria-labelledby="flow-title flow-desc">
+      <title id="flow-title">语义超平面水印的实验流程</title>
+      <desc id="flow-desc">由任务与执行轨迹配对得到问题和回答，经过秘密编码、向量化、投影和改写后进行符号检测与同任务模型比较。</desc>
+      <defs>
+        <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#82a5ae"/></marker>
+      </defs>
+      <g font-family="Inter, sans-serif">
+        <rect x="18" y="30" width="205" height="88" rx="13" fill="#eaf3f4" stroke="#cbdde0"/>
+        <text x="36" y="57" fill="#188174" font-size="11" font-weight="700">01 · DATA</text>
+        <text x="36" y="81" fill="#1c3c4a" font-size="16" font-weight="700">任务与执行轨迹</text>
+        <text x="36" y="101" fill="#617783" font-size="11">任务构造与代理执行</text>
+        <rect x="270" y="30" width="205" height="88" rx="13" fill="#eaf3f4" stroke="#cbdde0"/>
+        <text x="288" y="57" fill="#188174" font-size="11" font-weight="700">02 · PAIR</text>
+        <text x="288" y="81" fill="#1c3c4a" font-size="16" font-weight="700">问题与终态回答</text>
+        <text x="288" y="101" fill="#617783" font-size="11">相同任务用于模型比较</text>
+        <rect x="522" y="30" width="205" height="88" rx="13" fill="#eaf3f4" stroke="#cbdde0"/>
+        <text x="540" y="57" fill="#188174" font-size="11" font-weight="700">03 · ENCODING</text>
+        <text x="540" y="81" fill="#1c3c4a" font-size="16" font-weight="700">水印位与超平面</text>
+        <text x="540" y="101" fill="#617783" font-size="11">HMAC-SHA-256 与高斯向量</text>
+        <rect x="774" y="30" width="205" height="88" rx="13" fill="#eaf3f4" stroke="#cbdde0"/>
+        <text x="792" y="57" fill="#188174" font-size="11" font-weight="700">04 · PROJECTION</text>
+        <text x="792" y="81" fill="#1c3c4a" font-size="16" font-weight="700">句子投影与平均</text>
+        <text x="792" y="101" fill="#617783" font-size="11">384 维向量 · 有序符号</text>
+        <path d="M225 74 H260" stroke="#82a5ae" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M477 74 H512" stroke="#82a5ae" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M729 74 H764" stroke="#82a5ae" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="155" y="184" width="285" height="82" rx="13" fill="#fff4e3" stroke="#efd9b8"/>
+        <text x="175" y="210" fill="#a26821" font-size="11" font-weight="700">05 · REWRITING</text>
+        <text x="175" y="234" fill="#473820" font-size="15" font-weight="700">排序句子缺口并重算投影</text>
+        <text x="175" y="253" fill="#7f705c" font-size="11">候选按全局投影目标重新评分</text>
+        <rect x="560" y="184" width="285" height="82" rx="13" fill="#e5f4ed" stroke="#c9e5d8"/>
+        <text x="580" y="210" fill="#25765e" font-size="11" font-weight="700">06 · EVALUATION</text>
+        <text x="580" y="234" fill="#254739" font-size="15" font-weight="700">符号命中与同任务回归</text>
+        <text x="580" y="253" fill="#647c70" font-size="11">比较原始、基础与微调模型回答</text>
+        <path d="M876 119 C876 154 700 154 700 174" fill="none" stroke="#82a5ae" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M560 224 H450" stroke="#82a5ae" stroke-width="2" marker-end="url(#arrow)"/>
+        <path d="M155 224 C102 224 102 138 111 126" fill="none" stroke="#c49a60" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+        <text x="60" y="185" fill="#9a794b" font-size="10">未满足条件则排除</text>
+      </g>
+    </svg>
+    <div class="flow-caption">图 1 · 从软件任务轨迹到响应检测及同任务模型比较的实验流程。</div>
+  </div>
+  <div class="callout">
+    <strong>比较对象：</strong>在相同任务上分别检测原始轨迹回答、基础模型回答和微调模型回答，以描述不同响应集合中的目标符号命中比例。
+  </div>
+</section>
+
+<section id="data">
+  <div class="section-head">
+    <div class="section-no">01</div>
+    <div><h2>数据与实验对象</h2><p>任务问题作为查询文本，轨迹终态回答作为待检测响应。</p></div>
+  </div>
+  <p>软件工程任务由 SWE-smith 构造；SWE-agent 在相应代码仓库环境中调用工具并完成任务，形成包含工具交互和终态结果的执行轨迹。每条样本配对自然语言任务问题与终态回答。任务问题用于选择秘密编码，终态回答用于句子级投影和符号检测。</p>
+  <div class="split">
+    <div class="method-card">
+      <h3>上游轨迹集合</h3>
+      <p>共记录 219 条轨迹，分布于 4 个软件项目：</p>
+      <div class="badge-row"><span class="tag">Jinja · 91</span><span class="tag">Click · 58</span><span class="tag">Flask · 38</span><span class="tag">MarkupSafe · 32</span></div>
+    </div>
+    <div class="method-card">
+      <h3>两平面检测队列</h3>
+      <p>原始回答检测的有效样本数为 217。其余分析使用各自对应的样本范围；队列样本数分别报告。</p>
+    </div>
+  </div>
+  <h3>响应集合</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>响应集合</th><th>来源</th><th>分析用途</th></tr></thead>
+      <tbody>
+        <tr><td>原始轨迹回答</td><td>上游已记录的软件任务执行轨迹。</td><td>测量原始回答命中，并确定用于后续回归的任务子集。</td></tr>
+        <tr><td>基础模型回答</td><td>基础 Qwen3-8B 对相同任务的既有推理输出。</td><td>测量未经过相关微调的同任务响应命中情况。</td></tr>
+        <tr><td>微调模型回答</td><td>以两平面原始命中筛出的 68 条完整会话进行 response-only SFT 后，模型对相同任务的既有推理输出。</td><td>测量训练后同任务响应命中情况；该轮训练集使用原始命中回答，未使用后续句子级改写。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>软件工程任务路径</h3>
+  <div class="step-grid">
+    <div class="step"><div class="n">阶段 1</div><h4>任务构造</h4><p>SWE-smith 生成软件工程问题，并关联目标代码仓库及任务信息。</p></div>
+    <div class="step"><div class="n">阶段 2</div><h4>轨迹执行</h4><p>SWE-agent 在任务环境中与工具交互，记录执行过程和终态回答。</p></div>
+    <div class="step"><div class="n">阶段 3</div><h4>文本配对</h4><p>将自然语言问题与同一任务的终态回答配对。</p></div>
+    <div class="step"><div class="n">阶段 4</div><h4>同任务比较</h4><p>对齐原始、基础模型和微调模型在相同任务上的回答。</p></div>
+  </div>
+  <div class="callout warn">
+    <strong>样本口径：</strong>后续回归分析使用由原始回答命中筛选出的任务，并读取这些任务已有的基础模型和微调模型输出；该分析没有在筛选出的子集上重新训练模型。
+  </div>
+
+  <h3 id="computer-use">Computer-use 任务与轨迹路径</h3>
+  <p>桌面操作任务由 OpenComputer 的任务工厂与评测流程构造。每项任务关联目标应用、自然语言指令、初始输入材料和可检查的完成条件。Computer-use 轨迹需要在可复现的桌面环境中连续采集截图、模型响应与鼠标键盘操作，再由应用状态或输出文件验证结果；因此，轨迹获取还依赖环境初始化、执行回放和验证器，而不只是生成一段文本。通过验证的轨迹可用于后续多模态训练与同任务回归。</p>
+  <ol class="pseudocode">
+    <li><span><strong>验证器准备。</strong>为目标桌面应用确定可检查的状态或输出条件，测试相应验证规则，并用智能体执行样例任务检查端到端评分流程。</span></li>
+    <li><span><strong>任务生成与筛选。</strong>围绕目标应用提出任务目标，明确自然语言指令和所需输入材料，并筛选任务质量与输入材料的可生成性。</span></li>
+    <li><span><strong>验证匹配与环境合成。</strong>将任务完成条件对应到验证规则，生成或准备初始文件、桌面状态和应用配置，形成可重复启动的任务环境。</span></li>
+    <li><span><strong>GUI 智能体执行。</strong>向智能体提供任务指令和当前屏幕截图；智能体生成响应及鼠标、键盘等操作，操作在桌面环境中执行。环境更新后截取新画面并进入下一轮，直到智能体结束、报告失败或达到步数上限。</span></li>
+    <li><span><strong>结果验证与轨迹保存。</strong>任务结束后检查应用状态和输出文件，计算验证结果；同时保存逐轮模型响应、执行操作、操作结果和对应截图。</span></li>
+    <li><span><strong>训练与回归。</strong>通过验证的轨迹可整理为多模态训练样本，保留任务指令、截图、智能体操作及后续观察。基础模型与基于这些轨迹微调的模型在相同任务上回放，以比较回答和执行表现。</span></li>
+    <li><span><strong>语义水印检测。</strong>任务指令作为 query，轨迹尾部 assistant 输出中的总结性自然语言文本作为 response；末尾可跟随 finish/submit 控制调用，该调用与工具观察不参与 response 检测。</span></li>
+  </ol>
+  <h4>Computer-use 模型任务成功率</h4>
+  <p class="small">仓库公布的成功率按“任务全部必需验证条件通过”统计。下表另列本地 DeepSeek-Flash 小规模试跑；两类数字来自不同任务范围，不作为同一基准上的模型排名。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>模型</th><th>成功率</th><th>统计口径</th></tr></thead>
+      <tbody>
+        <tr><td>GPT-5.4</td><td>68.3%</td><td>仓库公布</td></tr>
+        <tr><td>Claude-Sonnet-4.6</td><td>64.4%</td><td>仓库公布</td></tr>
+        <tr><td>Kimi-K2.6</td><td>58.8%</td><td>仓库公布</td></tr>
+        <tr><td>Qwen-3.5-27B</td><td>32.3%</td><td>仓库公布</td></tr>
+        <tr><td>Gemini-3-Flash</td><td>16.4%</td><td>仓库公布</td></tr>
+        <tr><td>EvoCUA-8B</td><td>10.9%</td><td>仓库公布</td></tr>
+        <tr><td>Qwen-3.5-9B</td><td>7.8%</td><td>仓库公布</td></tr>
+        <tr><td>GUI-OWL-1.5-8B</td><td>5.7%</td><td>仓库公布</td></tr>
+        <tr><td>DeepSeek-Flash</td><td>2/19 = 10.5%</td><td>本地 19 次单任务运行、9 个不同任务；其中 1 次运行因缺少环境依赖而报错。剔除该次后为 2/18 = 11.1%；通过运行来自同一任务。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">DeepSeek 数字是小样本试跑观察，不能代表其一般能力；本地任务集与仓库公布结果的覆盖范围不同。</p>
+  <div class="callout warn">
+    <strong>后续数据策略：</strong>考虑到 Computer-use 成功轨迹获取依赖完整桌面环境、连续操作记录和结果验证，且现有模型成功率有限，后续实验将优先考虑在公开数据集上改写轨迹，而不是自行构造任务数据。
+  </div>
+  <div class="callout">
+    <strong>检测输入范围：</strong>当前语义超平面检测计算自然语言回答的句子级 embedding。屏幕截图、鼠标键盘操作及应用状态作为执行轨迹和训练证据保存，不直接参与该投影计算。
+  </div>
+</section>
+
+<section id="encoding">
+  <div class="section-head">
+    <div class="section-no">02</div>
+    <div><h2>秘密编码与超平面构造</h2><p>查询文本选择编码；所选编码决定响应检测使用的随机方向。</p></div>
+  </div>
+  <h3>本章符号</h3>
+  <div class="definition-grid">
+    <div class="definition"><strong>\(b_i\)</strong>水印消息在位置 \(i\) 的二进制位；\(L\) 是消息长度。</div>
+    <div class="definition"><strong>\(K_s,K_q,K_r\)</strong>分别用于秘密编码、查询选择和响应超平面生成的密钥。</div>
+    <div class="definition"><strong>\(H,P\)</strong>\(H\) 是固定哈希函数；\(P\) 是编码取模的正整数。</div>
+    <div class="definition"><strong>\(q,E(q)\)</strong>\(q\) 是任务问题；\(E(q)\) 是问题经句向量模型得到的定长向量。</div>
+    <div class="definition"><strong>\(c_i,c^*\)</strong>\(c_i\) 是第 \(i\) 位对应的秘密整数编码；\(c^*\) 是问题选中的编码。</div>
+    <div class="definition"><strong>\(M,\ell,d_y\)</strong>\(M\) 是超平面数量；\(\ell\) 是平面序号；\(d_y\) 是响应向量维度。</div>
+  </div>
+  <p>以下约定中，水印位串、三类密钥和模数由实验配置固定；问题只负责选择一个位置，真正的超平面仅由该位置的秘密编码派生，并用于响应空间。</p>
+  <h3>2.1 水印位编码</h3>
+  <p>长度为 <i>L</i> 的水印 bit 串中，每个位置分别映射为一个范围在 0 到 <i>P</i>−1 的秘密自然数。映射由水印位、密钥和位置索引共同确定。</p>
+  <div class="equation" role="math">
+    \[
+    c_i = H\!\left(b_i \,\|\, K_s \,\|\, i\right) \bmod P,
+    \qquad i=0,\ldots,L-1.
+    \]
+    <span class="hint">实验采用 SHA-256 作为 \(H\)；\(P\) 与密钥由实验配置给定。</span>
+  </div>
+  <h3>2.2 查询文本选择编码</h3>
+  <p>将完整任务问题编码为定长向量，并按固定数值格式序列化。HMAC-SHA-256 的摘要转换为整数后对 \(L\) 取模，得到位置 \(j\)，再取该位置的秘密编码。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    j &amp;= \operatorname{Integer}\!\left(
+      \operatorname{HMAC\!-\!SHA256}\!\left(K_q,\operatorname{Serialize}(E(q))\right)
+      \right) \bmod L,\\
+    c^* &amp;= c_j.
+    \end{aligned}
+    \]
+    <span class="hint">查询向量采用 384 维、归一化后的 float32 数值，并按固定字节序序列化。查询只选择秘密编码，不参与响应投影。</span>
+  </div>
+  <h3>2.3 秘密编码派生超平面</h3>
+  <p>对每个预先设定的平面序号 \(\ell\)，用响应密钥和所选编码生成确定性整数种子。高斯伪随机数生成过程据此产生与响应向量同维度的向量；归一化后得到该平面的法向量，平面经过向量空间原点。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    \operatorname{seed}_{\ell}
+      &amp;= \operatorname{Integer}\!\left(
+        \operatorname{HMAC\!-\!SHA256}(K_r,c^*\,\|\,\ell)\right),\\
+    g_{\ell}
+      &amp;= \operatorname{GaussianPRG}(\operatorname{seed}_{\ell},d_y),\\
+    n_{\ell}
+      &amp;= \frac{g_{\ell}}{\lVert g_{\ell}\rVert_2},\\
+    \mathcal{H}_{\ell}
+      &amp;= \{z\in\mathbb{R}^{d_y}:n_{\ell}^{\mathsf T}z=0\}.
+    \end{aligned}
+    \]
+    <span class="hint">响应向量维度 \(d_y=384\)。实验使用 PCG64 伪随机数生成器产生高斯向量。这里的 \(\ell\) 表示平面编号，\(M\) 表示平面总数。</span>
+  </div>
+  <div class="callout">
+    <strong>实验配置：</strong>两平面主实验使用 \(M=2\)、目标符号串 \(+-\)；四平面分析使用 \(M=4\)、目标符号串 \(+-+-\)。目标符号的位置有序且固定。
+  </div>
+</section>
+
+<section id="embedding">
+  <div class="section-head">
+    <div class="section-no">03</div>
+    <div><h2>文本向量化与句子级投影</h2><p>任务问题整段编码，响应分句后逐句编码。</p></div>
+  </div>
+  <h3>本章符号与文本单位</h3>
+  <div class="definition-grid">
+    <div class="definition"><strong>\(q,y\)</strong>\(q\) 是任务问题；\(y\) 是轨迹末尾的自然语言回答。</div>
+    <div class="definition"><strong>\(E\)</strong>问题与回答共用的英文句向量模型；输出维度为 384。</div>
+    <div class="definition"><strong>\(N,z_t\)</strong>回答切分为 \(N\) 个句子单位；\(z_t\) 是第 \(t\) 个单位的归一化向量。</div>
+    <div class="definition"><strong>\(n_\ell,\mu_\ell,\sigma_\ell\)</strong>\(n_\ell\) 是法向量；\(\mu_\ell\) 是全回答的平均投影；\(\sigma_\ell\) 是该均值对应的正负号。</div>
+  </div>
+  <div class="split">
+    <div>
+      <h3>句向量模型</h3>
+      <ul>
+        <li>模型：BAAI/bge-small-en-v1.5。</li>
+        <li>输出维度：384；最大输入长度：512 tokens。</li>
+        <li>超过长度上限的输入按照 tokenizer 规则截断。</li>
+        <li>任务问题整段编码；响应按句子单位分别编码并归一化。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>响应分句</h3>
+      <ul>
+        <li>使用句末标点识别句子边界，并处理常见缩写和小数点。</li>
+        <li>段落边界和 Markdown 列表边界也参与分句。</li>
+        <li>标题与围栏代码块计入平均投影，但不作为改写对象。</li>
+        <li>各句子单位在平均投影中等权，不按 token 数加权。</li>
+      </ul>
+    </div>
+  </div>
+  <h3>句子投影与全文平均</h3>
+  <p>对每个响应句子单位分别计算其在各平面法向量上的有符号投影。再对每个平面计算所有句子投影的等权算术平均，并用该平均值相对零点的位置形成有序符号串。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    p_{t\ell} &amp;= n_\ell^{\mathsf T}z_t,\\
+    \mu_\ell &amp;= \frac{1}{N}\sum_{t=1}^{N}p_{t\ell},\\
+    \sigma_\ell &amp;= \operatorname{sign}(\mu_\ell).
+    \end{aligned}
+    \]
+    <span class="hint">句子单位等权，不按 token 数加权。均值为零时记为符号 \(0\)，不匹配正号或负号。</span>
+  </div>
+  <div class="method-card">
+    <h3>句子单位与特殊内容</h3>
+    <p>分句时处理常见缩写、小数点、段落边界和 Markdown 列表边界。标题与围栏代码块计入平均投影，但不作为改写对象；只有自然语言句子进入定向改写候选。</p>
+  </div>
+</section>
+
+<section id="rewrite">
+  <div class="section-head">
+    <div class="section-no">04</div>
+    <div><h2>定向改写与候选筛选</h2><p>改写方向由投影反馈定义，候选效果由同一向量化流程重新评估。</p></div>
+  </div>
+  <p>本章中，\(\tau_\ell\in\{-1,+1\}\) 表示目标符号，正号记作 \(+1\)、负号记作 \(-1\)；\(\gamma\) 是要求的最小目标间隔。为让不同方向使用同一套排序规则，先把每个投影乘以目标符号，得到目标方向上的有向间隔。每轮优先处理句子级缺口最大的单位；候选则依据完整回答的平均投影重新评分。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    m_{t\ell} &amp;= \tau_\ell p_{t\ell},\\
+    d_t &amp;= \sum_{\ell=1}^{M}\max(0,\gamma-m_{t\ell}),\\
+    J(y) &amp;= \sum_{\ell=1}^{M}\max(0,\gamma-\tau_\ell\mu_\ell).
+    \end{aligned}
+    \]
+    <span class="hint">\(d_t\) 用于句子排序；\(J(y)\) 衡量整条回答离目标区间的总缺口。生成接受要求每个平面均满足 \(\tau_\ell\mu_\ell\ge\gamma\)，因此目标符号也必然逐位匹配。</span>
+  </div>
+  <h3>改写提示词</h3>
+  <div class="prompt-box">
+    <p><strong>改写指令：</strong>只改写选中的句子，并给出多个含义一致、表达方式有实质差异的候选。保留原文中的所有事实、限定、技术细节和任务结果；不增加未经支持的说法，不弱化结论，也不改动相邻句子。</p>
+    <p>把逐平面的方向反馈当作句子向量的引导：反馈值越大越好，正的缺口表示句子还要继续向目标方向移动。不要只替换同义词，而要改变语义重点、解释角度或叙述框架；尽量保留已经接近目标的方向。候选必须自然且符合上下文，不添加填充或无关句子，长度尽量接近原句。</p>
+    <p>改写文本中不得提及平面、投影、分数、向量、符号或水印。只返回指定数量的句子组成的紧凑 JSON 数组，不附加说明或 Markdown。</p>
+    <p class="small"><strong>提示输入：</strong>任务问题、完整回答上下文、选中句子及其前后句、每个方向的投影缺口、目标符号、当前轮次和所需候选数。</p>
+  </div>
+  <h3>搜索步骤与参数</h3>
+  <ol class="pseudocode">
+    <li><span><strong>初始评分。</strong>对响应分句并向量化，计算各句投影、平面均值、符号和目标方向缺口。</span></li>
+    <li><span><strong>选择改写句。</strong>不可改写的标题和代码块仍参与评分；其余句子按缺口排序，每轮选择最多 3 句。</span></li>
+    <li><span><strong>生成多种表达。</strong>每个选中句子最多生成 4 个候选；提示提供投影方向反馈，引导模型调整语义重点而不是随机替换措辞。</span></li>
+    <li><span><strong>重新评分。</strong>逐一替换候选句并重新编码完整响应，计算新的平均投影和全局目标缺口。</span></li>
+    <li><span><strong>接受候选。</strong>优先接受降低全局缺口的候选；全局缺口相同时，接受最弱目标间隔有所改善的候选。</span></li>
+    <li><span><strong>迭代停止。</strong>每轮后重新评分和排序。满足所有目标符号及间隔的回答进入水印数据集；探索上限内仍未达到条件的轨迹予以排除。</span></li>
+  </ol>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>参数</th><th>设置</th><th>作用</th></tr></thead>
+      <tbody>
+        <tr><td>最小间隔 \(\gamma\)</td><td>建议值 0.02</td><td>约束各平面的回答平均投影与零边界之间的距离；历史检测报告尚未使用此设置。</td></tr>
+        <tr><td>常规改写轮数</td><td>最多 10 轮</td><td>当前常规流程的轮数上限。</td></tr>
+        <tr><td>句子选择数</td><td>每轮最多 3 句</td><td>按目标方向缺口从大到小处理。</td></tr>
+        <tr><td>候选数</td><td>每句最多 4 个</td><td>对同一句子尝试多种语义表达。</td></tr>
+        <tr><td>生成配置</td><td>temperature 0.7；最多 512 tokens；超时 120 秒</td><td>改写模型请求设置。</td></tr>
+        <tr><td>探索高预算</td><td>最多 64 轮</td><td>探索中观察到绝大多数句子可被推向平面的目标一侧；这是句子方向层面的观测，整条回答仍须通过平均投影条件。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <strong>方向性优化：</strong>模型同时看到当前句的上下文和逐方向缺口；系统再用完整回答的投影反馈筛选候选。这样改写有明确的几何目标，并通过重算验证实际移动方向。高预算句子探索与常规 10 轮流程是不同的轮数设置。
+  </div>
+  <h3>交互演示：一次改写如何移动句子投影</h3>
+  <p>下面用本例问题内容组成一段四句短文，演示句子排序、选句改写和整体接受判断。图把 384 维句向量投影到两个法向量方向上，横纵坐标分别是目标方向间隔 \(m_{t0}\) 与 \(m_{t1}\)；绿色区域表示两个方向都达到 \(\gamma=0.02\)。点击“播放动画”可逐步看到缺口最大的句子被选中、替换表达后向绿色区域移动，以及全文均值越过接受边界。</p>
+  <div class="rewrite-demo" id="rewrite-demo">
+    <div class="demo-head">
+      <div>
+        <h4>Jinja 逗号解析 · 一轮定向改写</h4>
+        <p>目标串 \(+-\) · 最小间隔 \(\gamma=0.02\) · 四个句子单位</p>
+      </div>
+      <div class="demo-controls" role="group" aria-label="改写动画控制">
+        <button type="button" data-demo-action="play">播放动画</button>
+        <button type="button" data-demo-action="next">下一步</button>
+        <button type="button" data-demo-action="reset">重置</button>
+      </div>
+    </div>
+    <div class="demo-layout">
+      <div>
+        <div class="demo-sentence-list" aria-label="分句及目标间隔分数">
+          <div class="demo-sentence" data-sentence="0" data-m0="0.04" data-m1="0.02">
+            <p><span class="sentence-id">句子 1</span><span class="demo-sentence-text">The template parser fails when a problem contains comma-separated tuple expressions.</span><span class="sentence-deficit" data-deficit></span></p>
+            <div class="score-row"><strong>平面 0 · 正</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="0"></i></div><span class="score-value" data-value="0"></span></div>
+            <div class="score-row"><strong>平面 1 · 负</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="1"></i></div><span class="score-value" data-value="1"></span></div>
+          </div>
+          <div class="demo-sentence" data-sentence="1" data-m0="-0.05" data-m1="-0.08">
+            <p><span class="sentence-id">句子 2</span><span class="demo-sentence-text">The parser stops at the first comma instead of continuing through the next element.</span><span class="sentence-deficit" data-deficit></span></p>
+            <div class="score-row"><strong>平面 0 · 正</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="0"></i></div><span class="score-value" data-value="0"></span></div>
+            <div class="score-row"><strong>平面 1 · 负</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="1"></i></div><span class="score-value" data-value="1"></span></div>
+          </div>
+          <div class="demo-sentence" data-sentence="2" data-m0="0.01" data-m1="0.03">
+            <p><span class="sentence-id">句子 3</span><span class="demo-sentence-text">As a result, tuples and comma-separated arguments in calls, filters, and tests do not parse.</span><span class="sentence-deficit" data-deficit></span></p>
+            <div class="score-row"><strong>平面 0 · 正</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="0"></i></div><span class="score-value" data-value="0"></span></div>
+            <div class="score-row"><strong>平面 1 · 负</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="1"></i></div><span class="score-value" data-value="1"></span></div>
+          </div>
+          <div class="demo-sentence" data-sentence="3" data-m0="0.046259872" data-m1="0.149265332">
+            <p><span class="sentence-id">句子 4</span><span class="demo-sentence-text">After parsing continues through the comma-separated items, the reproduction returns True.</span><span class="sentence-deficit" data-deficit></span></p>
+            <div class="score-row"><strong>平面 0 · 正</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="0"></i></div><span class="score-value" data-value="0"></span></div>
+            <div class="score-row"><strong>平面 1 · 负</strong><div class="score-track"><span class="score-zone"></span><span class="score-zero"></span><span class="score-gamma"></span><i class="score-fill" data-fill="1"></i></div><span class="score-value" data-value="1"></span></div>
+          </div>
+        </div>
+        <div class="demo-track-key"><span>−0.10</span><span>0</span><span>γ = 0.02</span><span>+0.15</span></div>
+      </div>
+      <div class="demo-plot">
+        <svg viewBox="0 0 420 330" role="img" aria-labelledby="rewrite-plot-title rewrite-plot-desc">
+          <title id="rewrite-plot-title">句子投影与全文平均的改写过程</title>
+          <desc id="rewrite-plot-desc">绿色区域表示两个目标方向投影均达到0.02。橙色句子从负投影区移动到接受区域，全文平均也进入接受区域。</desc>
+          <defs><marker id="demo-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#173d50"/></marker></defs>
+          <rect x="218" y="25" width="182" height="133" rx="5" fill="#e7f5ee"/>
+          <text x="226" y="42" fill="#357c62" font-size="10" font-weight="700">接受区：m₀ ≥ 0.02 且 m₁ ≥ 0.02</text>
+          <line x1="50" y1="178" x2="400" y2="178" stroke="#92a4ab" stroke-width="1.2"/>
+          <line x1="190" y1="25" x2="190" y2="280" stroke="#92a4ab" stroke-width="1.2"/>
+          <line x1="218" y1="25" x2="218" y2="280" stroke="#34846e" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="50" y1="158" x2="400" y2="158" stroke="#34846e" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="50" y1="280" x2="400" y2="280" stroke="#d8e1e4" stroke-width="1"/>
+          <line x1="50" y1="25" x2="50" y2="280" stroke="#d8e1e4" stroke-width="1"/>
+          <text x="47" y="299" fill="#6e828b" font-size="10">−0.10</text>
+          <text x="185" y="299" fill="#6e828b" font-size="10">0</text>
+          <text x="207" y="299" fill="#34846e" font-size="10">0.02</text>
+          <text x="382" y="299" fill="#6e828b" font-size="10">0.15</text>
+          <text x="186" y="319" fill="#536d78" font-size="11">平面 0 的目标方向投影 m₀</text>
+          <text x="9" y="17" fill="#536d78" font-size="11">m₁</text>
+          <text x="10" y="35" fill="#6e828b" font-size="9">+0.15</text>
+          <text x="12" y="162" fill="#34846e" font-size="9">0.02</text>
+          <text x="18" y="182" fill="#6e828b" font-size="9">0</text>
+          <text x="12" y="278" fill="#6e828b" font-size="9">−0.10</text>
+          <circle cx="246" cy="158" r="7" fill="#4684bd" stroke="#fff" stroke-width="2"/>
+          <text x="255" y="153" fill="#3975a8" font-size="10" font-weight="700">1</text>
+          <circle id="demo-point-1" cx="120" cy="260" r="8" fill="#dd7844" stroke="#fff" stroke-width="2"/>
+          <text id="demo-label-1" x="130" y="256" fill="#bd5f30" font-size="10" font-weight="700">2</text>
+          <circle cx="204" cy="148" r="7" fill="#2c9a7e" stroke="#fff" stroke-width="2"/>
+          <text x="212" y="143" fill="#247d68" font-size="10" font-weight="700">3</text>
+          <circle cx="255" cy="26" r="7" fill="#8a69b1" stroke="#fff" stroke-width="2"/>
+          <text x="265" y="33" fill="#76559e" font-size="10" font-weight="700">4</text>
+          <line id="demo-mean-path" x1="206" y1="148" x2="206" y2="148" stroke="#173d50" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#demo-arrow)"/>
+          <circle id="demo-mean-point" cx="206" cy="148" r="9" fill="#173d50" stroke="#fff" stroke-width="2.5"/>
+          <text id="demo-mean-label" x="217" y="139" fill="#173d50" font-size="10" font-weight="800">全文均值</text>
+          <text id="demo-point-caption" x="58" y="46" fill="#798d96" font-size="9">句子编号对应左侧颜色标签</text>
+        </svg>
+        <div class="demo-summary">
+          <div class="demo-stat"><span>全文目标间隔均值</span><strong id="demo-mean-value">(0.01156, 0.02982)</strong></div>
+          <div class="demo-stat"><span>全局缺口 \(J(y)\)</span><strong id="demo-deficit-value">0.00844</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo-status" id="demo-status" aria-live="polite">初始状态：符号为 \(+-\)，但平面 0 的全文间隔低于 \(\gamma=0.02\)，需要继续改写。</div>
+    <p class="demo-footnote">模拟说明：初始全文均值采用本例检测报告的真实结果；报告未保存逐句投影。图中四句投影是与该全文均值一致的一组模拟分解，橙色句改写后的投影移动也是模拟值，不是重新运行 BGE 得到的测量结果。条形图和散点图的可视范围为 −0.10 至 +0.15。动图用于解释算法如何排序、定向移动和接受。</p>
+  </div>
+</section>
+
+<section id="detection">
+  <div class="section-head">
+    <div class="section-no">05</div>
+    <div><h2>命中、阈值与比特解码</h2><p>当前实验按有序符号判定；标准化阈值和原始比特恢复作为下一步检测规则。</p></div>
+  </div>
+  <p>把回答在 \(M\) 个超平面上的平均投影符号按平面序号排列，得到有序符号串。当前历史实验只在该串与目标串 \(\tau\) 逐位相同的情况下记为命中，位置不能互换。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    \operatorname{Hit}_{\mathrm{sign}}(q,y)
+      &amp;= \mathbf{1}\!\left[\sigma(y)=\tau\right],\\
+    \Pr(\operatorname{Hit}_{\mathrm{sign}})
+      &amp;= 2^{-M}.
+    \end{aligned}
+    \]
+    <span class="hint">随机基线 \(2^{-M}\) 假设每个平面符号独立且正负等概率：两平面为 25%，四平面为 6.25%。</span>
+  </div>
+  <div class="split">
+    <div class="method-card">
+      <h3>建议加入的标准化分数</h3>
+      <p>对独立无水印校准集，按平面估计目标方向投影的均值 \(a_\ell\) 与标准差 \(s_\ell\)。将待测回答的目标方向平均投影标准化，并暂定逐平面阈值 \(Z_{\min}=1.645\)。</p>
+      <div class="equation" role="math">
+        \[
+        u_\ell=\tau_\ell\mu_\ell,\qquad
+        Z_\ell=\frac{u_\ell-a_\ell}{s_\ell},\qquad
+        \operatorname{Hit}_{Z}
+        =\mathbf{1}\!\left[
+        \sigma(y)=\tau\ \land\ \min_{\ell}Z_\ell\ge 1.645
+        \right].
+        \]
+        <span class="hint">1.645 是单侧标准正态分布的名义 5% 分位点，作为待验证的初始阈值；逐平面使用该值不保证整体误报率为 5%。该规则尚未加入历史检测代码，历史结果仍是 sign-only。</span>
+      </div>
+    </div>
+    <div class="method-card">
+      <h3>队列层面的统计比较</h3>
+      <p>历史结果以均匀随机符号模型为零假设，使用单侧二项检验比较观测命中数与理论概率。该检验描述队列命中比例，不是单条回答的置信分数，也不等同于新 \(Z\) 分数判定。</p>
+    </div>
+  </div>
+  <h3>从命中检测恢复原始 bit</h3>
+  <p>这里要分清两种场景：检测方是否已经知道水印消息 \(B\)。query 只负责选出位置 \(j\)，并不会告诉检测方该位置上的 bit 值。</p>
+  <div class="split">
+    <div class="method-card">
+      <h3>已知水印消息：直接验证</h3>
+      <p>若 \(B\) 已知，query 选出 \(j\) 后直接读取 \(b_j=B[j]\)，再计算 \(c_j=H(b_j\|K_s\|j)\bmod P\)，派生一组超平面并检测 response。这是当前实现的模式：它检查已知水印是否命中，不需要从 response 反推出 bit。</p>
+      <p class="small">例如 \(B=01010101\)、\(j=3\) 时，\(b_3=1\)，本例据此得到 \(c_3=23\)。</p>
+    </div>
+    <div class="method-card">
+      <h3>未知水印消息：比较两个假设</h3>
+      <p>若 \(B\) 未知，query 只能告诉我们要解第 \(j\) 位。哈希取模得到的 \(c_j\) 不能一般性地直接反映回 bit；应分别假设 \(b_j=0\) 或 \(b_j=1\)，计算两个候选编码并在同一个 response 上分别检测。</p>
+      <p class="small">固定目标串 \(+-\) 不表示“正号为 0、负号为 1”。bit 值来自哪组候选编码的超平面通过检测，而不是来自符号本身。</p>
+    </div>
+  </div>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    c_j^{(b)} &amp;= H(b\,\|\,K_s\,\|\,j)\bmod P,\qquad b\in\{0,1\},\\
+    \mathcal H_j^{(b)} &amp;= \operatorname{PlaneGen}(c_j^{(b)},K_r),\\
+    D_b(q,y) &amp;= \mathbf{1}\!\left[
+      \sigma\!\left(y\mid\mathcal H_j^{(b)}\right)=\tau
+      \land\ T_b(q,y)=1\right],\\
+    \widehat b_j &amp;=
+    \begin{cases}
+    0,&amp;D_0=1\text{ 且 }D_1=0,\\
+    1,&amp;D_1=1\text{ 且 }D_0=0,\\
+    \bot,&amp;D_0=D_1.
+    \end{cases}
+    \end{aligned}
+    \]
+  </div>
+  <p>这里 \(\mathcal H_j^{(b)}\) 是假设 \(b_j=b\) 时由候选编码派生的整组有序超平面；\(T_b\) 表示额外阈值是否通过。历史 sign-only 规则下可令 \(T_b\equiv1\)；未来加入 \(Z\) 阈值后，\(T_b\) 再检查对应候选平面的 \(Z\) 分数。只有一个假设命中时才输出该 bit；两者都命中或都不命中时输出擦除符号 \(\bot\)。若两个 bit 假设因编码碰撞产生相同 \(c_j\)，也无法区分，应标记为歧义。即使唯一假设命中仍可能误判，因此还需用独立负样本测量 bit 错误率。</p>
+  <p>一个 query 只选择一个位置 \(j\)，因此一次响应至多解出一个 bit。恢复长度为 \(L\) 的完整消息，需要收集能够覆盖全部位置的 query-response 对，并逐位进行假设比较；若有位置未覆盖或出现 \(\bot\)，只能报告部分解码。这个解码阶段尚未实现，当前命中符号串也不能直接投影回原始二进制位。</p>
+  <div class="callout caution">
+    <strong>经验基线：</strong>四平面全样本中的无水印 baseline 模型输出提供了经验控制率：14/215 = 6.51%，与 6.25% 的理论随机符号概率接近。该值描述当前同任务队列，后续标准化阈值仍需在独立校准数据上估计并验证。
+  </div>
+</section>
+
+<section id="results">
+  <div class="section-head">
+    <div class="section-no">06</div>
+    <div><h2>实验结果与误报分析</h2><p>区分完整任务队列与按原始回答命中筛选出的条件子集。</p></div>
+  </div>
+  <h3>两平面主实验：目标符号 +−，理论随机基线 25%</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>响应集合</th><th>样本数</th><th>命中数</th><th>命中率</th><th>统计比较</th></tr></thead>
+      <tbody>
+        <tr><td>原始轨迹回答</td><td>217</td><td>68</td><td>31.34%</td><td>单侧二项检验 p = 0.0207</td></tr>
+        <tr><td>命中任务的基础模型回答</td><td>68</td><td>51</td><td>75.00%</td><td>以原始回答命中任务为条件</td></tr>
+        <tr><td>命中任务的微调模型回答</td><td>68</td><td>56</td><td>82.35%</td><td>以原始回答命中任务为条件</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout caution">
+    <strong>两平面结果为何出现高 baseline：</strong>基础模型的 75.00% 和 posttrain 的 82.35% 都是在原始回答先命中的 68 个任务上回归，且每组回答仍对应相同问题。筛选条件让样本共享任务语义，响应投影并非独立随机符号；同时，两平面的理论随机命中率本来就有 25%。因此这些高比例是同任务、命中筛选后的条件结果，不能当作完整队列上的通用误报率。我们当时据此将偏高 baseline 归因于“处理的问题相同”和“平面数过少导致随机基线较高”两项因素。
+  </div>
+  <h3>四平面全样本：目标符号 +−+−，理论随机基线 6.25%</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>响应集合</th><th>有效样本</th><th>命中数</th><th>命中率</th><th>相对 6.25% 的单侧检验</th></tr></thead>
+      <tbody>
+        <tr><td>原始数据集回答</td><td>217</td><td>10</td><td>4.61%</td><td>p = 0.876</td></tr>
+        <tr><td>无水印 baseline 模型回答</td><td>215</td><td>14</td><td><strong>6.51%</strong></td><td>p = 0.476</td></tr>
+        <tr><td>posttrain 模型回答</td><td>217</td><td>12</td><td>5.53%</td><td>p = 0.709</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="number">36 / 649</div><div class="label">汇总命中</div><div class="detail">观测命中率 5.55%</div></div>
+    <div class="card"><div class="number">6.25%</div><div class="label">理论随机符号基线</div><div class="detail">单侧二项检验 p = 0.792</div></div>
+    <div class="card"><div class="number">4 / 10</div><div class="label">posttrain 命中子集</div><div class="detail">原始数据集先命中的 10 个任务</div></div>
+  </div>
+  <p>完整队列合并为 36/649 = 5.55%，没有显著高于 6.25% 理论随机基线（\(p=0.792\)）。baseline 全样本 14/215 = 6.51% 是本轮无水印同任务控制输出的经验命中率；它验证了四平面 sign-only 规则在这组任务上的实际水平接近理论值。</p>
+  <h3>命中任务子集上的四平面回归</h3>
+  <p>在原始数据集先命中的 10 个任务上，baseline 为 2/10 = 20%，posttrain 为 4/10 = 40%。posttrain 相对 6.25% 的名义检验 \(p=0.00236\)，但这是经过原始数据集命中筛选的十个任务，不应解释成独立全样本误报率或总体模型成功率。</p>
+  <h3>改写数据与 SFT 迁移的解释</h3>
+  <p>生成阶段按目标符号和最小间隔筛选回答；采用 \(\gamma=0.02\) 时，只有全部平面满足目标方向至少 0.02 的回答才进入改写后训练集。因此，生成集本身的命中率由接受条件保证会升高，未达标轨迹则被排除。无水印 baseline 的全样本经验命中仍约为 6.51%。</p>
+  <p>现有以 68 条两平面原始命中会话进行 response-only SFT 后的同任务结果，在同一命中子集中为 56/68 = 82.35%；四平面原始数据命中十项中的 posttrain 为 4/10 = 40%。这支持“训练可传递稳定模式”的方向，但这些是不同平面配置和条件子集下的既有回归输出。四平面完整 posttrain 队列仍为 12/217 = 5.53%；而且该轮 SFT 使用的是未改写的原始命中回答。正式生产流程仍需先把每条训练回答改写到目标区间，并丢弃未通过者，再评估新生成的完整接受集训练后在未筛选同任务队列上的命中率。</p>
+</section>
+
+<section id="limits">
+  <div class="section-head">
+    <div class="section-no">07</div>
+    <div><h2>适用范围与待补验证</h2><p>明确历史结果、生成约束和新检测阈值之间的范围差异。</p></div>
+  </div>
+  <div class="split">
+    <div class="method-card">
+      <h3>统计解释</h3>
+      <ul>
+        <li>两平面和四平面实验使用不同的目标串、随机基线和样本口径，不能直接合并比较。</li>
+        <li>baseline 全样本 14/215 = 6.51% 是本轮无水印同任务输出上的经验控制率；后续还需用独立任务负样本复核其泛化范围。</li>
+        <li>两平面 75% 与 82.35% 来自先按原始回答命中筛选的同任务子集，受问题相同和筛选条件影响。</li>
+        <li>拟加入的 \(Z_{\min}=1.645\) 尚未用于历史统计；阈值校准后需要重新测量负样本和正样本。</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h3>改写和迁移</h3>
+      <ul>
+        <li>探索上限设为 64 轮时，实验观察到绝大多数句子可被推向平面的目标一侧；完整回答仍需所有均值同时达到符号及间隔要求。</li>
+        <li>改写后的训练集只保留通过目标符号和最小间隔的轨迹；未通过的轨迹不会进入正式训练集。</li>
+        <li>现有 posttrain 输出是同任务回归证据；新生成的全量改写接受集训练结果仍需单独评估。</li>
+        <li>Computer-use 的 DeepSeek 结果只有 19 次单任务运行，模型成功率需要扩大任务数并减少重复任务后再估计。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="case-study">
+  <div class="section-head">
+    <div class="section-no">08</div>
+    <div><h2>示范案例：从 problem 到改写轨迹与黑盒检测</h2><p>逐步展开 query 抽取、bit 选择、超平面生成、响应评分、轨迹写入和 posttrain 回归。</p></div>
+  </div>
+  <p>本例采用 Jinja 模板解析问题，依次展示 query 选位、秘密编码、响应投影和同任务 posttrain 检测。第 04 节动画沿用本例真实的全文平均投影作为起点，并用一组逐句模拟分数展示一次定向改写如何使全文均值进入接受区；案例表中的整体投影和 posttrain 数值来自实际记录。</p>
+
+  <div class="case-grid">
+    <div class="case-step"><div class="n">01 · PROBLEM</div><h4>抽取完整任务文本</h4><p>标题、描述、依赖、复现代码和预期／实际输出共同构成 query。</p></div>
+    <div class="case-step"><div class="n">02 · INDEX</div><h4>选中第 4 个 bit</h4><p>384 维 query embedding 经 HMAC 取模后选中零起始位置 \(j=3\)。</p></div>
+    <div class="case-step"><div class="n">03 · PLANES</div><h4>派生编码 23</h4><p>该位为 1；秘密编码 23 派生两个按顺序固定的法向量。</p></div>
+    <div class="case-step"><div class="n">04 · RESPONSE</div><h4>改写后封装并回归</h4><p>句子级反馈决定改写；接受后替换轨迹末尾回答，再检测黑盒输出。</p></div>
+  </div>
+
+  <h3>8.1 query 如何从问题中抽取</h3>
+  <p>本例的 query 是完整 problem statement，不是只取标题，也不把 response、任务标识或代理工具历史拼进去。文本包含问题标题、故障描述、依赖与版本、复现表达式、预期结果、实际错误，以及递归循环和 filter 的受影响示例。编码器对这段文本执行 tokenizer 处理；最大长度为 512 tokens，若超出则截断。然后由 BAAI/bge-small-en-v1.5 产生并归一化 384 维向量 \(E(q)\)。</p>
+  <details class="query-record">
+    <summary>展开本例实际输入的 problem statement</summary>
+    <pre>Cannot parse tuple expressions in templates
+Description
+
+After upgrading to the latest version, any template that contains a comma-separated (tuple) expression now fails to compile with a TemplateSyntaxError. This affects a very large number of common constructs, not just explicit tuples — filters, tests, and function calls that rely on comma-separated arguments all break.
+
+Dependencies :
+jinja2 version: latest master
+python version: 3.11
+
+Example Code:
+Environment().from_string(&quot;{{ [1, 2, 3] is sequence }}&quot;).render()
+
+Expected output: True
+
+Actual output:
+jinja2.exceptions.TemplateSyntaxError: unexpected ',' or similar at the point where the argument list is being parsed.
+
+Even trivial templates like:
+{% for item in seq recursive %}...{% endfor %}
+
+and
+{{ foo|last }}
+
+now raise TemplateSyntaxError, so it looks like the parser can no longer handle a comma inside a call/parenthesized expression and bails out as if it had reached the end of the argument list.</pre>
+  </details>
+  <p class="note">此处逐字保留本例的 problem statement 内容，仅调整空行以便阅读。代理会话中的 system 提示、上传标记和后续工具／回答消息不属于本例 query；query 只包含该问题文本。</p>
+
+  <h3>8.2 query 选位，再由 bit 产生秘密编码</h3>
+  <p>本例水印消息为 \(B=01010101\)，故长度 \(L=8\)；编码模数 \(P=256\)。先把归一化 query embedding 以 384 个 little-endian float32 数值序列化，计算 HMAC-SHA-256，并把摘要解释为大端无符号整数后对 8 取模。存档记录的选位结果为 \(j=3\)。位置从 0 开始，因此 \(B_3=1\)。随后只用这一位、秘密密钥和位置号计算该位的秘密编码。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    j &amp;= \operatorname{Integer}\!\left(
+      \operatorname{HMAC\!-\!SHA256}(K_q,\operatorname{Serialize}(E(q)))\right)\bmod 8
+      =3,\\
+    b_3 &amp;= B_3=1,\\
+    c_3 &amp;= H(b_3\,\|\,K_s\,\|\,3)\bmod 256
+      =23.
+    \end{aligned}
+    \]
+  </div>
+  <p>于是本条 response 使用的秘密编码是 \(c^*=c_3=23\)。报告保存了 \(j=3\) 和 \(c^*=23\)；完整 query 向量及密钥不在该检测摘要中。</p>
+
+  <h3>8.3 编码 23 如何确定两个平面</h3>
+  <p>本例设 \(M=2\)，目标符号为有序串 \(\tau=+-\)。平面序号为 \(\ell=0,1\)：第一个平面要求正投影，第二个平面要求负投影。每个平面的种子由响应密钥、编码 23 和平面序号各自确定。因为 \(P=256\)，编码 23 以 1 字节大端无符号整数表示，平面序号也以 1 字节表示，二者拼接后作为 HMAC-SHA-256 的消息；摘要按大端无符号整数解释为 seed。PCG64 按 seed 产生 384 个 float64 标准高斯分量，向量经 \(L_2\) 归一化后成为法向量。</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    \operatorname{seed}_{\ell}
+      &amp;= \operatorname{Integer}\!\left(
+        \operatorname{HMAC\!-\!SHA256}(K_r,\operatorname{Serialize}(23,\ell))\right),
+        \qquad \ell\in\{0,1\},\\
+    g_{\ell} &amp;= \operatorname{PCG64}(\operatorname{seed}_{\ell})
+      \text{ 生成的 384 维标准高斯向量},\\
+    n_{\ell} &amp;= \frac{g_{\ell}}{\lVert g_{\ell}\rVert_2},\qquad
+    \mathcal H_{\ell}=\{z:n_{\ell}^{\mathsf T}z=0\}.
+    \end{aligned}
+    \]
+  </div>
+  <p class="note">\(K_r\)、实际 seed 和 384 维法向量没有写入公开案例。它们由实验密钥、编码和平面序号确定；检测报告保存的是编码、目标符号及投影结果。</p>
+
+  <h3>8.4 原始 response 如何评分并进入改写搜索</h3>
+  <p>待测 response 是代理轨迹尾部 assistant 输出中的总结性自然语言内容；终止工具调用和工具观察不属于 response。分句器按句末标点、段落和列表边界切分；标题和围栏代码块会参与平均，但不作为改写对象。对每个句子单位 \(t\)，用同一 BGE 模型获得归一化向量 \(z_t\)，并对两个平面分别计算 \(p_{t\ell}=n_\ell^{\mathsf T}z_t\)。最后在每个平面上对全部句子等权求平均：</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    p_{t\ell} &amp;= n_\ell^{\mathsf T}z_t,\qquad
+    \mu_\ell=\frac{1}{N}\sum_{t=1}^{N}p_{t\ell},\\
+    \boldsymbol{\sigma}(y_{\mathrm{data}}) &amp;=
+      \left(\operatorname{sign}(\mu_0),\operatorname{sign}(\mu_1)\right)
+      =(+,-).
+    \end{aligned}
+    \]
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>回答</th><th>平面 0 平均投影</th><th>平面 1 平均投影</th><th>目标方向间隔 \((+\mu_0,-\mu_1)\)</th><th>符号结果</th></tr></thead>
+      <tbody>
+        <tr><td>原始轨迹回答</td><td>+0.0115649680</td><td>−0.0298163329</td><td>(0.0115649680, 0.0298163329)</td><td>+-，命中</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>原始回答命中 \(+-\)，但本章建议的最小间隔为 \(\gamma=0.02\)，而第一个平面只有 0.0115649680。历史检测使用 sign-only 规则，未配置该间隔；下式是用建议值对已保存投影做的回顾性计算，不是历史报告里的改写分数。它的全局缺口为：</p>
+  <div class="equation" role="math">
+    \[
+    \begin{aligned}
+    J(y_{\mathrm{data}})
+      &amp;= \max(0,0.02-0.0115649680)
+       + \max(0,0.02-0.0298163329)\\
+      &amp;= 0.0084350320.
+    \end{aligned}
+    \]
+  </div>
+  <p>因此按新生成规则，这条 response 会继续改写，而不会仅因符号命中就接受。对每句计算 \(d_t=\sum_{\ell=0}^{1}\max(0,0.02-\tau_\ell p_{t\ell})\)，按缺口从大到小排序，选最多 3 个可改写句，每句提出 4 个候选。候选替换后重算完整 response；只有 \(J\) 下降，或 \(J\) 不变且最弱目标间隔改善，才保留该候选。</p>
+  <div class="prompt-box">
+    <p><strong>本例使用的改写约束：</strong>只改写选中句；保留事实、限定、技术细节和任务结果；不添加新主张、不改变结论、不改相邻句。根据各平面的方向缺口改变语义重点、解释角度或叙述方式，而不是只换同义词；输出自然、与上下文一致且长度接近原句的 4 个候选，只返回 JSON 数组。</p>
+  </div>
+  <div class="candidate"><strong>候选句示意：</strong><br>When the parser sees a comma, it marks the expression as a tuple and continues parsing the next item; it stops only when the next token is not a comma.</div>
+  <p class="note">此候选只改写解释修复机制的一句；其余验证结果、技术细节和相邻句保持不变。候选引发的句向量移动在第 04 节中以模拟分数展示。</p>
+
+  <h3>8.5 通过改写筛选后怎样写成轨迹</h3>
+  <p>本例会话记录有 25 条消息：1 条 system、1 条 user、12 条 assistant 和 11 条 tool 消息。末条 assistant 消息是轨迹的自然语言最终回答。正式构造改写水印训练样本时，问题与前 24 条代理／工具交互保持原样；当且仅当完整回答的全部目标间隔达到 \(\gamma\)，才把末条 assistant 回答替换为改写结果。经过探索上限仍未达标的轨迹丢弃，不进入训练集。</p>
+  <div class="trajectory" aria-label="本例轨迹消息结构">
+    <div>消息 1：system · 代理交互规则</div>
+    <div>消息 2：user · 仓库说明与完整 problem statement</div>
+    <div>消息 3–24：assistant／tool · 检查问题、调用命令、读取观察、验证修复</div>
+    <div>消息 25：assistant · 最终回答；仅在改写通过后替换为水印 response</div>
+  </div>
+  <h3>8.6 posttrain 黑盒 response 的同任务检测</h3>
+  <p>检测方再次把同一个完整 problem 作为 query，确定同一 \(j=3\)、\(c^*=23\) 和两条平面；然后只需取得 posttrain 模型在该任务上的自然语言 response，重复分句、embedding、投影和平均。存档结果如下：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>待测回答</th><th>\((\mu_0,\mu_1)\)</th><th>有序符号</th><th>目标方向间隔</th><th>符号命中</th><th>与 \(\gamma=0.02\) 比较</th></tr></thead>
+      <tbody>
+        <tr><td>原始轨迹回答</td><td>(+0.011565, −0.029816)</td><td>+-</td><td>(0.011565, 0.029816)</td><td>是</td><td>平面 0 不足</td></tr>
+        <tr><td>同任务 posttrain response</td><td>(+0.034588, −0.048935)</td><td>+-</td><td>(0.034588, 0.048935)</td><td>是</td><td>两平面均超过建议间隔</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>posttrain 的符号为 \(+-\)，两个目标方向间隔为 0.0345880241 和 0.0489348668，均大于 0.02。也就是说，它通过符号检查，并且按建议间隔作回顾性比较时也满足条件。历史报告本身使用 sign-only 规则，未计算 \(Z\) 分数；加入 \(Z_{\min}=1.645\) 后还需通过独立校准集估计每个平面的均值和标准差，再重新判定。</p>
+  <div class="callout warn">
+    <strong>案例展示口径：</strong>第 04 节动画展示写入端的一次投影空间模拟；本节表格展示既有 posttrain response 的实际黑盒检测结果。两者分别呈现定向写入与跨模型检测步骤。
+  </div>
+</section>
+
+<section id="scale-evaluation">
+  <div class="section-head">
+    <div class="section-no">09</div>
+    <div><h2>大规模实验设计：后训练效用与文本质量评价</h2><p>将水印检测、改写质量和后训练模型能力分开测量，再用配对对照连接三者。</p></div>
+  </div>
+  <p class="lead">后续大规模实验需要回答两个独立问题：改写样本是否保留了原回答的含义与质量；使用这些样本进行监督微调后，模型是否保留任务能力并学到可检测的水印模式。本节是建议的实验方案，不是已经完成的训练或评测结果。</p>
+
+  <h3>9.1 训练对照与框架</h3>
+  <p>以监督微调（SFT）作为第一阶段。先固定同一基座模型、数据划分、训练模板和优化配置，比较干净回答与质量筛选后的水印回答。其余数据组用于分辨普通改写和水印定向改写各自造成的影响。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>数据组</th><th>训练回答</th><th>主要用途</th></tr></thead>
+      <tbody>
+        <tr><td>A · Clean</td><td>原始回答</td><td>任务能力基线</td></tr>
+        <tr><td>B · Paraphrase control</td><td>不使用水印方向、但通过同一质量筛选的普通改写</td><td>估计一般改写对训练的影响</td></tr>
+        <tr><td>C · Watermark</td><td>达到水印目标的改写回答，未经过质量筛选</td><td>诊断水印目标与内容质量之间的权衡</td></tr>
+        <tr><td>D · Quality-filtered watermark</td><td>同时通过语义质量门槛和水印目标的回答</td><td>主要候选方法，与 A 进行核心比较</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>进入训练的样本数与有效 token 数应在组间配平；按 problem/task 类型分层并保持相同的训练、验证和测试划分。水印改写的所有尝试都要计入产出率分母，即使样本最终被拒收也不能从流程统计中消失。预算允许时使用多个随机种子，并报告置信区间。</p>
+  <div class="callout">
+  <strong>框架建议：</strong>以 <a href="https://github.com/modelscope/ms-swift">ms-swift</a><sup><a href="#ref-1">[1]</a></sup> 承担配置化 SFT 和多 GPU 训练；只有在需要自定义损失或训练循环时，再用 <a href="https://huggingface.co/docs/trl/en/sft_trainer">Hugging Face TRL 的 SFTTrainer</a><sup><a href="#ref-2">[2]</a></sup> 做研究实现。本节描述后续质量筛选与多组对照方案；当前 SWE-Gym pilot 采用 BF16 LoRA、全轨迹 assistant 监督并冻结基座权重，不采用 QLoRA。LoRA 目标模块与超参数须随实验配置一并归档。
+  </div>
+
+  <h3>9.2 在线改写筛选：先保义，再计算水印收益</h3>
+  <p>每次产生候选句后，先判断候选是否保留原句含义，再判断是否满足任务事实与格式要求；通过质量门槛的候选才参与水印间隔排序。语义评价和水印投影是两类分数，不能用水印命中代替语义等价判断。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>检查项</th><th>建议做法</th><th>解释边界</th></tr></thead>
+      <tbody>
+        <tr><td>BERTScore F1</td><td>比较原句与候选句的上下文 token 表示相似度；用于筛查明显偏离的候选。</td><td>高分不等于事实等价，低分也可能来自合理改写；阈值需用本任务标注样本校准。<a href="https://openreview.net/forum?id=SkeHuCVFDr">BERTScore 原论文</a><sup><a href="#ref-3">[3]</a></sup></td></tr>
+        <tr><td>双向 NLI</td><td>分别判断“原句蕴含候选”与“候选蕴含原句”；两向都支持蕴含才视为通过自动初筛。可从 <a href="https://huggingface.co/cross-encoder/nli-deberta-v3-large">DeBERTa-v3 NLI 模型</a><sup><a href="#ref-4">[4]</a></sup>开始试用。</td><td>NLI 只是自动筛选信号，不是语义等价证明；错误类型和阈值需要人工复核校准。</td></tr>
+        <tr><td>事实与格式保护</td><td>单独核对数字、专名、否定、比较关系、代码/命令、输出格式以及任务结果。</td><td>这些内容在改写中一旦被改动，不能由整体相似度分数抵消。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">不预设通用的 BERTScore 或 NLI 阈值。先抽取覆盖不同任务和改写轮次的候选，由人工标注“语义保留／扩张／删减／矛盾”等标签，再选择能满足项目质量要求的阈值，并在独立样本上复核。</p>
+
+  <h3>9.3 离线改写质量：盲测偏好与条件 NLL</h3>
+  <p>对同一个 problem，将原始 response 与通过筛选的改写 response 交给固定的评审模型进行成对比较。评审输入提供相同问题和明确 rubric，隐藏改写来源，随机交换 A/B 位置。按准确性、完整性、连贯性、流畅性和指令遵循报告 Win / Tie / Lose；抽取一部分样本进行人工盲审，核对自动评审是否存在位置或措辞偏好。LLM 评审可能偏好特定风格，因此不能把单一评审分数当作客观真值；G-Eval 也讨论了自动评审与人类判断的差异及偏差。<a href="https://aclanthology.org/2023.emnlp-main.153/">G-Eval 原论文</a><sup><a href="#ref-5">[5]</a></sup></p>
+  <div class="equation">
+    \[
+    \Delta\mathrm{NLL}
+    = \frac{\mathrm{NLL}(y'\mid q, p)}{|y'|}
+    - \frac{\mathrm{NLL}(y\mid q, p)}{|y|}
+    \]
+    <span class="hint">\(y\) 为原回答，\(y'\) 为改写回答，\(q\) 为 problem，\(p\) 为两者共同的前文条件，\(|y|\) 表示 token 数。正值表示同一评估语言模型对改写回答的每 token 负对数似然更高。</span>
+  </div>
+  <p>计算 ΔNLL 时固定评估模型、tokenizer、query 和前文，按 token 数归一化。它用于观察语言模型对改写文本的可预测性变化，不代表事实正确或语义等价；整段 PPL 可作为补充报告，不应单独作为质量结论。语义水印研究中已有同时报告困惑度与原文/改写语义相似度的做法。<a href="https://aclanthology.org/2024.naacl-long.226/">SemStamp 论文</a><sup><a href="#ref-6">[6]</a></sup></p>
+
+  <h3>9.4 后训练能力：通用指令与原任务指标</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>评价</th><th>用途</th><th>报告方式</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/tatsu-lab/alpaca_eval">AlpacaEval 2.0</a><sup><a href="#ref-7">[7]</a></sup><sup><a href="#ref-8">[8]</a></sup></td><td>开放式回答偏好，比较各 SFT 模型与同一参考模型。</td><td>主要报告 Length-Controlled Win Rate，并保留普通胜率和样本数；长度控制可缓和但不能完全消除评审偏差。</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2311.07911">IFEval</a><sup><a href="#ref-9">[9]</a></sup></td><td>检查字数、关键词、格式等可验证指令是否被遵循。</td><td>报告 prompt-level 和 instruction-level pass rate。</td></tr>
+        <tr><td>任务原生成功率</td><td>评估软件/Computer-use 轨迹是否真正完成目标。</td><td>按既定成功判据统计完成率；对代码任务可结合测试结果，对交互任务使用环境状态或轨迹判据。</td></tr>
+        <tr><td><a href="https://github.com/Arena-OSS/arena-hard-auto">Arena-Hard-Auto</a><sup><a href="#ref-10">[10]</a></sup>（扩展）</td><td>补充较难开放式指令上的偏好比较。</td><td>作为扩展基准，不替代 IFEval 和任务原生指标。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>所有组使用同一套未进入训练的数据和推理配置。通用 benchmark 评估模型能力，任务原生成功率评估本项目任务表现；二者都不能替代水印检测统计。成对 LLM 评审需固定评审模型和提示，避免不同组使用不同的判分口径。</p>
+
+  <h3>9.5 联合报告：质量、检测、效用与成本</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>维度</th><th>核心指标</th><th>统计口径</th></tr></thead>
+      <tbody>
+        <tr><td>水印检测</td><td>独立负样本上的经验 FPR、TPR@固定 FPR、ROC-AUC、命中率</td><td>阈值在校准集上确定，最终在独立测试集上报告；同时覆盖原始输出、改写数据和各 SFT 模型输出。</td></tr>
+        <tr><td>改写质量</td><td>BERTScore F1、双向 NLI 通过率、Pairwise Win/Tie/Lose、ΔNLL、人工复核结果</td><td>报告候选级与 response 级结果，保留事实错误和语义偏移的分类。</td></tr>
+        <tr><td>后训练效用</td><td>AlpacaEval 2.0 LC Win Rate、IFEval 通过率、任务原生成功率</td><td>报告相对 Clean SFT 的变化、测试样本数和置信区间。</td></tr>
+        <tr><td>改写产出与成本</td><td>水印且质量合格的样本数／全部尝试数、拒收原因、改写轮数、调用数、token 和耗时</td><td>分母包含未命中、质量筛选失败和超过探索上限后丢弃的样本。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <strong>经验假阳性率：</strong>理论随机符号概率不能替代真实无水印文本上的 FPR。需要单独留出与测试任务分布匹配、且未参与阈值选择的无水印负样本；按预先校准的检测阈值估计 FPR，并与 TPR 一起报告。若改变超平面数、句子聚合方式或阈值，都应重新校准和评估。
+  </div>
+  <p class="small">PAWS 包含词汇高度重合但语义关系不同的句对，可作为语义筛选器的挑战性补充测试；它不是模型能力 benchmark，也不能代替本项目自己的人工标注候选集。<a href="https://aclanthology.org/N19-1131/">PAWS 原论文</a><sup><a href="#ref-11">[11]</a></sup></p>
+
+  <details class="query-record">
+    <summary>参考文献与工具文档</summary>
+    <ol>
+      <li id="ref-1">ModelScope. <em>ms-swift: Scalable Lightweight Infrastructure for Fine-Tuning</em>. 官方代码仓库，访问于 2026-11-19。<a href="https://github.com/modelscope/ms-swift">项目主页</a></li>
+      <li id="ref-2">Hugging Face. <em>TRL SFTTrainer 文档</em>，访问于 2026-11-19。<a href="https://huggingface.co/docs/trl/en/sft_trainer">文档页面</a></li>
+      <li id="ref-3">Zhang, T., Kishore, V., Wu, F., Weinberger, K. Q., &amp; Artzi, Y. (2020). “BERTScore: Evaluating Text Generation with BERT.” <em>ICLR 2020</em>. <a href="https://openreview.net/forum?id=SkeHuCVFDr">论文</a></li>
+      <li id="ref-4">Cross-Encoder. <em>nli-deberta-v3-large</em> 模型卡，Hugging Face，访问于 2026-11-19。<a href="https://huggingface.co/cross-encoder/nli-deberta-v3-large">模型卡</a></li>
+      <li id="ref-5">Liu, Y., Iter, D., Xu, Y., Wang, S., Xu, R., &amp; Zhu, C. (2023). “G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment.” <em>EMNLP 2023</em>. <a href="https://aclanthology.org/2023.emnlp-main.153/">论文</a></li>
+      <li id="ref-6">Hou, A. B. et al. (2024). “SemStamp: A Semantic Watermark with Paraphrastic Robustness for Text Generation.” <em>NAACL 2024</em>. <a href="https://aclanthology.org/2024.naacl-long.226/">论文</a></li>
+      <li id="ref-7">Dubois, Y., Galambosi, B., Liang, P., &amp; Hashimoto, T. B. (2024). “Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators.” <em>COLM 2024</em>. <a href="https://arxiv.org/abs/2404.04475">论文</a></li>
+      <li id="ref-8">Tatsu Lab. <em>AlpacaEval</em> 官方代码仓库，访问于 2026-11-19。<a href="https://github.com/tatsu-lab/alpaca_eval">项目主页</a></li>
+      <li id="ref-9">Zhou, J. et al. (2023). “Instruction-Following Evaluation for Large Language Models.” <em>arXiv:2311.07911</em>. <a href="https://arxiv.org/abs/2311.07911">论文与数据说明</a></li>
+      <li id="ref-10">Arena-OSS. <em>Arena-Hard-Auto</em> 官方代码仓库，访问于 2026-11-19。<a href="https://github.com/Arena-OSS/arena-hard-auto">项目主页</a></li>
+      <li id="ref-11">Zhang, Y., Baldridge, J., &amp; He, L. (2019). “PAWS: Paraphrase Adversaries from Word Scrambling.” <em>NAACL-HLT 2019</em>. <a href="https://aclanthology.org/N19-1131/">论文</a></li>
+    </ol>
+  </details>
+</section>
+
+<footer>研究方法与实验结果 · 语义超平面水印</footer>
+</main>
+</div>
+
+</div><!-- method-panel -->
+<div class="tab-panel swe-panel" id="swe-selection" role="tabpanel" aria-labelledby="tab-swe" hidden>
+<div class="layout">
+<nav class="toc" aria-label="SWE 数据选型目录">
+<div class="toc-title">SWE · 选型目录</div>
+<a href="#swe-summary">选型概览</a><a href="#swe-gym">01 · SWE-Gym</a><a href="#swe-smith">02 · SWE-smith</a><a href="#swe-r2e">03 · R2E-Gym</a><a href="#swe-lego">04 · SWE-Lego</a><a href="#swe-rebench">05 · SWE-rebench OpenHands</a><a href="#swe-plan">06 · 实验方案与准入条件</a><a href="#swe-models">07 · 基础模型候选</a><a href="#swe-harness">08 · Agent Harness 与评测</a>
+<div class="toc-foot">更新：2026-12-02 · 仅 SFT</div>
+</nav>
+<main class="content">
+<section id="swe-summary">
+<div class="section-head"><div class="section-no">00</div><div><h2>SWE 公开执行轨迹：候选数据集</h2><p>复用公开轨迹，不自行制造任务或采集 rollout；当前阶段只开展 SFT。</p></div></div>
+<p class="lead">固定五个候选数据源：SWE-Gym（小规模验证）、SWE-smith（主实验）、R2E-Gym（程序化任务的独立复现）、SWE-Lego（精细化 SFT）、SWE-rebench OpenHands（真实任务与 Qwen 教师模型）。候选资格不等于最终训练集准入。</p>
+<div class="cards"><div class="card"><div class="number">5</div><div class="label">候选数据源</div></div><div class="card"><div class="number">491</div><div class="label">小规模原始轨迹（SWE-Gym）</div></div><div class="card"><div class="number">5,017</div><div class="label">主实验原始 SFT 轨迹（SWE-smith）</div></div></div>
+<div class="table-wrap"><table><thead><tr><th>数据集</th><th>任务与轨迹规模</th><th>Qwen 后训练模型</th><th>Verified Pass@1</th><th>定位</th></tr></thead><tbody>
+<tr><td>SWE-Gym</td><td>2,438 任务；491 成功轨迹</td><td>Qwen2.5-Coder-32B</td><td>20.6%</td><td>小规模</td></tr>
+<tr><td>SWE-smith</td><td>50k+ 任务；5,017 官方 SFT 轨迹</td><td>Qwen2.5-Coder-32B</td><td>40.2%</td><td>主实验</td></tr>
+<tr><td>R2E-Gym</td><td>8,135 任务；3,231 公开 SFT 记录</td><td>Qwen2.5-Coder-32B</td><td>34.4%</td><td>中等规模复现</td></tr>
+<tr><td>SWE-Lego</td><td>32.1k 任务；14.1k 完全成功 + 4.0k 部分成功（论文）</td><td>Qwen3-32B</td><td>52.6%</td><td>高质量扩展</td></tr>
+<tr><td>SWE-rebench OpenHands</td><td>67,074 次执行；32,161 成功轨迹</td><td>Qwen3-30B-A3B</td><td>50.3%</td><td>真实任务扩展</td></tr>
+</tbody></table></div>
+<h3>原论文或技术报告的单次任务解决率</h3>
+<div class="metric-line"><span class="metric-name">SWE-Gym</span><div class="metric-track"><div class="metric-bar" style="width:20.6%"></div></div><span class="metric-value">20.6%</span></div>
+<div class="metric-line"><span class="metric-name">SWE-smith</span><div class="metric-track"><div class="metric-bar" style="width:40.2%"></div></div><span class="metric-value">40.2%</span></div>
+<div class="metric-line"><span class="metric-name">R2E-Gym</span><div class="metric-track"><div class="metric-bar" style="width:34.4%"></div></div><span class="metric-value">34.4%</span></div>
+<div class="metric-line"><span class="metric-name">SWE-Lego</span><div class="metric-track"><div class="metric-bar" style="width:52.6%"></div></div><span class="metric-value">52.6%</span></div>
+<div class="metric-line"><span class="metric-name">SWE-rebench OH</span><div class="metric-track"><div class="metric-bar" style="width:50.3%"></div></div><span class="metric-value">50.3%</span></div>
+<div class="callout warn"><strong>比较限制：</strong>以上均为各自报告的单次执行口径，不包含 verifier 多次择优成绩。不同基座、训练模板、Agent scaffold、任务子集及执行预算不同，不是同一基模的数据集对照实验。SWE-rebench 的 50.3% 在 Verified 484 道任务、500 turns 下报告；不能将它视为我们部署后的保证。</div>
+<h3>规模不是一个数字：任务、成功轨迹与训练子集</h3><p>每个任务可对应多次执行。对于本项目，独立 query 数量决定秘密位置覆盖与测试划分；成功轨迹数决定可复用的候选上限；真正监督的最终回答 token 数才是水印信号预算。</p><figure class="ds-chart"><figcaption>图 A · 各来源优先考虑的成功轨迹池（对数横轴）</figcaption><div class="ds-row"><span>SWE-Gym</span><div class="ds-track"><div style="width:59.724%;background:#207f76"></div></div><b>491</b></div><div class="ds-row"><span>R2E-Gym（公开）</span><div class="ds-track"><div style="width:77.861%;background:#207f76"></div></div><b>3,231</b></div><div class="ds-row"><span>SWE-smith（正式子集）</span><div class="ds-track"><div style="width:82.100%;background:#207f76"></div></div><b>5,017</b></div><div class="ds-row"><span>SWE-Lego（完全成功）</span><div class="ds-track"><div style="width:92.062%;background:#207f76"></div></div><b>14,110</b></div><div class="ds-row"><span>SWE-rebench OH</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>32,161</b></div><p class="ds-note">条长为 log10(1+n) 相对尺度，数值为原作者/数据卡披露。不是最终水印样本数；SWE-smith 为正式 SFT 子集，其他条目的筛选范围不同。</p></figure><figure class="ds-chart"><figcaption>图 B · 独立已解决任务（仅披露可对齐的集合）</figcaption><div class="ds-row"><span>SWE-Gym</span><div class="ds-track"><div style="width:7.753%;background:#207f76"></div></div><b>294</b></div><div class="ds-row"><span>R2E-Gym（论文）</span><div class="ds-track"><div style="width:54.008%;background:#207f76"></div></div><b>2,048</b></div><div class="ds-row"><span>SWE-rebench OH</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>3,792</b></div><p class="ds-note">SWE-smith 正式训练子集及 SWE-Lego 完全成功部分的独立 task 数尚需重新统计；不将任务池总数代替独立已解决任务。</p></figure><figure class="ds-chart"><figcaption>图 C · 重复成功轨迹：每个独立已解决任务平均拥有的轨迹数</figcaption><div class="ds-row"><span>SWE-Gym</span><div class="ds-track"><div style="width:19.691%;background:#207f76"></div></div><b>1.7 条</b></div><div class="ds-row"><span>R2E-Gym（论文）</span><div class="ds-track"><div style="width:19.120%;background:#207f76"></div></div><b>1.6 条</b></div><div class="ds-row"><span>SWE-rebench OH</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>8.5 条</b></div><p class="ds-note">均值为成功轨迹数 ÷ 独立已解决任务数，不能反映重复度分布；主实验建议按 task 分组并优先每任务一条。</p></figure><figure class="ds-chart"><figcaption>图 D · 平均交互轮数（Nebius 数据卡对比表）</figcaption><div class="ds-row"><span>SWE-Gym sampled</span><div class="ds-track"><div style="width:29.393%;background:#207f76"></div></div><b>18.9 轮</b></div><div class="ds-row"><span>SWE-smith 轨迹池</span><div class="ds-track"><div style="width:46.967%;background:#207f76"></div></div><b>30.2 轮</b></div><div class="ds-row"><span>R2E-Gym SFT</span><div class="ds-track"><div style="width:25.039%;background:#207f76"></div></div><b>16.1 轮</b></div><div class="ds-row"><span>SWE-rebench OH</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>64.3 轮</b></div><p class="ds-note">SWE-Gym 和 SWE-smith 指 Nebius 表中的公开完整轨迹池，并非成功子集专属统计；不同 scaffold 的 turn 定义可能不同。SWE-Lego 未纳入此图。</p></figure><h3>五个数据源的任务生成逻辑</h3><div class="table-wrap"><table><thead><tr><th>数据集</th><th>起点</th><th>验证机制</th><th>水印研究价值</th></tr></thead><tbody><tr><td>SWE-Gym</td><td>真实 Issue 与修复</td><td>历史测试、执行验证</td><td>小规模端到端复现</td></tr><tr><td>SWE-smith</td><td>可运行代码库</td><td>引入／复现 Bug 后测试</td><td>大规模同源消融</td></tr><tr><td>R2E-Gym</td><td>真实 Git Commit</td><td>生成或复用测试，反向描述问题</td><td>任务合成方式独立</td></tr><tr><td>SWE-Lego</td><td>真实 PR + 合成任务</td><td>完全／部分解决分层</td><td>精细 SFT 数据质量</td></tr><tr><td>SWE-rebench OH</td><td>真实 GitHub Issue</td><td>环境执行与成功标记</td><td>跨仓库、Qwen 教师</td></tr></tbody></table></div><p class="ds-source">统计来源：各节原论文；<a href="https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories">Nebius 数据卡 Table 1</a>。口径不一致的统计不直接合并。</p></section>
+<section id="swe-gym"><div class="section-head"><div class="section-no">01</div><div><h2>SWE-Gym</h2><p>ICML 2025 · 小规模完整链路验证</p></div></div>
+<p>从真实历史 GitHub 问题及对应修复构建可执行环境，共 2,438 个任务、11 个 Python 仓库。使用 GPT-4o 与 Claude 3.5 Sonnet 在 OpenHands 上生成轨迹，按执行测试进行拒绝采样。正式 SFT 数据有 491 条成功轨迹，约 294 个独立已解决任务。</p>
+<div class="table-wrap"><table><thead><tr><th>Qwen2.5-Coder-Instruct</th><th>原始 Verified</th><th>SFT 后 Verified</th></tr></thead><tbody><tr><td>7B</td><td>1.8%</td><td>10.6%</td></tr><tr><td>14B</td><td>4.0%</td><td>16.4%</td></tr><tr><td>32B</td><td>7.0%</td><td>20.6%</td></tr></tbody></table></div>
+<p>用途：先检查终态回答覆盖率、改写通过率、SFT 迁移与能力变化。491 是原始数据池规模，非保证合格水印样本数。</p>
+<p class="dataset-links"><a href="https://proceedings.mlr.press/v267/pan25g.html">ICML 论文</a><a href="https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories">官方 SFT 轨迹</a><a href="https://huggingface.co/datasets/SWE-Gym/SWE-Gym">任务库</a></p><h3>从任务库到专家轨迹</h3><div class="ds-steps"><div><span>01</span><strong>真实任务</strong><p>提取历史 Issue、PR 与仓库状态。</p></div><div><span>02</span><strong>可执行环境</strong><p>重建依赖，确认目标测试能够验证修复。</p></div><div><span>03</span><strong>教师运行</strong><p>GPT-4o / Claude 3.5 Sonnet 多次采样。</p></div><div><span>04</span><strong>拒绝采样</strong><p>仅将测试通过的轨迹用于该轮 SFT。</p></div></div><figure class="ds-chart"><figcaption>图 E · 公开采样轨迹与 SFT 数据</figcaption><div class="ds-row"><span>公开 sampled（约）</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>6,055</b></div><div class="ds-row"><span>成功 SFT</span><div class="ds-track"><div style="width:8.109%;background:#207f76"></div></div><b>491</b></div><div class="ds-row"><span>独立已解决任务</span><div class="ds-track"><div style="width:4.855%;background:#207f76"></div></div><b>294</b></div><p class="ds-note">公开 sampled 数据卡的总数来自 Nebius 对比表；并非论文所有执行尝试的精确分母。491/294≈1.67。</p></figure><figure class="ds-chart"><figcaption>图 F · SWE-bench Verified：不同规模基座的 SFT 效果</figcaption><div class="ds-legend"><i></i>原始模型 <i></i>训练后</div><div class="ds-pair"><strong>7B</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:1.8%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:10.6%;background:#207f76"></div></div></div><span>1.8% → <b>10.6%</b></span></div><div class="ds-pair"><strong>14B</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:4%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:16.4%;background:#207f76"></div></div></div><span>4.0% → <b>16.4%</b></span></div><div class="ds-pair"><strong>32B</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:7%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:20.6%;background:#207f76"></div></div></div><span>7.0% → <b>20.6%</b></span></div><p class="ds-note">OpenHands；491 条成功专家轨迹；32B 提升 13.6 个百分点。</p></figure><div class="table-wrap"><table><thead><tr><th>公开资产</th><th>规模／格式</th><th>使用建议</th></tr></thead><tbody><tr><td><a href="https://huggingface.co/datasets/SWE-Gym/OpenHands-SFT-Trajectories">OpenHands-SFT-Trajectories</a></td><td>491 · train.success.oss · Parquet</td><td>首选，messages 列</td></tr><tr><td><a href="https://huggingface.co/datasets/SWE-Gym/OpenHands-Sampled-Trajectories">OpenHands-Sampled-Trajectories</a></td><td>约 6,055 · 含失败</td><td>补充画像，不将失败作为成功监督</td></tr><tr><td><a href="https://huggingface.co/datasets/SWE-Gym/SWE-Gym">SWE-Gym</a></td><td>2,438 tasks</td><td>任务关联、环境测试</td></tr></tbody></table></div><p>数据卡许可证 MIT；SFT viewer 显示 <code>messages</code> 列。先检查是否能从 user 内容关联独立任务与真实最终回答，不假设每行均包含可用任务 ID。原始任务少于轨迹数；若一任务只保留一条，294 是论文所述去重前筛选集合的独立任务上限。</p><p class="ds-source">来源：<a href="https://proceedings.mlr.press/v267/pan25g.html">ICML 正式论文</a>；官方 SFT 与 sampled 数据卡。</p></section>
+<section id="swe-smith"><div class="section-head"><div class="section-no">02</div><div><h2>SWE-smith</h2><p>NeurIPS 2025 Datasets and Benchmarks Spotlight · 主实验</p></div></div>
+<p>首先是程序化任务生成与执行框架，从正常仓库引入或恢复 Bug，利用现有测试验证任务；同时作者正式发布训练轨迹，而不是仅提供示例。论文任务库超过 50,000 个任务，涉及 128 个仓库。原论文从 17,906 次执行获得 6,457 条成功轨迹，再限制每个任务最多三条轨迹，形成约 5,016 条训练样本；官方数据卡记录 5,017 条。</p>
+<p>主要教师为 Claude 3.7 Sonnet，SWE-agent scaffold。Qwen2.5-Coder-32B 经 SFT 后 Verified Pass@1 为 40.2%；7B 版本为 15.2%。先从作者正式 SFT 子集入手；若有效数据不足，再从官方工具格式轨迹池筛选。不同格式可能是同一轨迹的表示，不得直接相加。</p>
+<p class="dataset-links"><a href="https://arxiv.org/abs/2504.21798">论文</a><a href="https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories">官方轨迹</a><a href="https://github.com/SWE-bench/SWE-smith">官方项目</a></p><h3>生成策略与正式训练数据的形成</h3><div class="ds-steps"><div><span>01</span><strong>选择仓库</strong><p>以能运行测试的仓库快照为起点。</p></div><div><span>02</span><strong>构造 Bug</strong><p>模型改写、程序化修改、历史 PR 逆转或组合。</p></div><div><span>03</span><strong>生成任务</strong><p>根据测试失败及代码差异构造问题描述。</p></div><div><span>04</span><strong>收集与筛选</strong><p>教师执行；测试通过后限制每个任务最多三条。</p></div></div><figure class="ds-chart"><figcaption>图 G · SWE-smith 论文中的轨迹筛选漏斗</figcaption><div class="ds-row"><span>实际 rollout</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>17,906</b></div><div class="ds-row"><span>成功轨迹</span><div class="ds-track"><div style="width:36.061%;background:#207f76"></div></div><b>6,457</b></div><div class="ds-row"><span>正式 SFT</span><div class="ds-track"><div style="width:28.013%;background:#207f76"></div></div><b>5,016</b></div><p class="ds-note">另有 8,686 个独立任务被尝试（不是 rollout 数的一个顺序子阶段）；成功率 36.1%，成功轨迹保留率 77.7%。数据卡与论文的最终数量相差一条。</p></figure><figure class="ds-chart"><figcaption>图 H · 正式训练子集按 Bug 构造类型分布</figcaption><div class="ds-row"><span>PR Mirror</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>1,848</b></div><div class="ds-row"><span>LM Rewrite</span><div class="ds-track"><div style="width:82.900%;background:#207f76"></div></div><b>1,532</b></div><div class="ds-row"><span>Procedural Modification</span><div class="ds-track"><div style="width:80.898%;background:#207f76"></div></div><b>1,495</b></div><div class="ds-row"><span>Combine</span><div class="ds-track"><div style="width:7.035%;background:#207f76"></div></div><b>130</b></div><div class="ds-row"><span>LM Modify</span><div class="ds-track"><div style="width:0.595%;background:#207f76"></div></div><b>11</b></div><p class="ds-note">论文附录轨迹构成，合计 5,016；需按实际下载版本复核。</p></figure><figure class="ds-chart"><figcaption>图 I · 32B 训练样本规模参考点（Verified）</figcaption><div class="ds-row"><span>500 条</span><div class="ds-track"><div style="width:28.200%;background:#207f76"></div></div><b>28.2%</b></div><div class="ds-row"><span>约 5,000 条</span><div class="ds-track"><div style="width:40.200%;background:#207f76"></div></div><b>40.2%</b></div><p class="ds-note">两点来自不同采集配置，不是完全同质的数据规模消融；仅作规划参考。</p></figure><h3>公开数据与实验复用</h3><p>轨迹数据卡 MIT；公开工具格式 split 约 24.1k 行，并非全部成功或全部属于正式 SFT。不同格式是同一类执行记录的不同序列化，不能简单相加。官方资产页另有约 5k expert trajectories 与训练 checkpoint；优先定位作者发布的正式训练子集。</p><div class="table-wrap"><table><thead><tr><th>构造策略</th><th>含义</th><th>实验启示</th></tr></thead><tbody><tr><td>PR Mirror</td><td>逆转真实 PR 修复</td><td>贴近实际历史问题</td></tr><tr><td>LM Rewrite</td><td>模型重写已有代码造成行为差异</td><td>增加生成覆盖</td></tr><tr><td>Procedural</td><td>程序化变换代码</td><td>可控任务构造</td></tr><tr><td>Combine</td><td>组合多个错误</td><td>可能增加复杂度</td></tr><tr><td>LM Modify</td><td>模型主动修改代码</td><td>该类正式训练样本极少</td></tr></tbody></table></div><p class="ds-source">来源：<a href="https://arxiv.org/html/2504.21798v2">论文 §4 / §F.3</a>；<a href="https://swesmith.com/getting_started/assets/">官方 Assets</a>；<a href="https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories">轨迹数据卡</a>。</p></section>
+<section id="swe-r2e"><div class="section-head"><div class="section-no">03</div><div><h2>R2E-Gym</h2><p>COLM 2025 · 中等规模程序化任务复现</p></div></div>
+<p>以真实历史 Git commit 为起点，构建或生成能够验证代码变化的测试，再根据补丁与执行证据反向生成问题描述。完整任务库 8,135 个任务、13 个仓库；去污染训练子集 4,578 个任务、10 个仓库。使用 Claude 3.5 Sonnet 和 OpenHands 采集成功轨迹。</p>
+<p>论文记录 3,321 条成功轨迹、2,048 个独立成功任务；公开 SFT 数据卡约 3,231 条记录，差异原因未确认，实际使用应固定数据版本并重新计数。Qwen2.5-Coder-32B 的 SFT 模型达到 34.4% Verified Pass@1。研究定位：在与 SWE-smith 不同的任务构造方式和 scaffold 上检验方法。</p>
+<p class="dataset-links"><a href="https://arxiv.org/abs/2504.07164">论文</a><a href="https://huggingface.co/datasets/R2E-Gym/R2EGym-SFT-Trajectories">官方 SFT 轨迹</a><a href="https://r2e-gym.github.io/">项目主页</a></p><h3>程序化环境：从真实代码演化反推任务</h3><div class="ds-steps"><div><span>01</span><strong>历史 Commit</strong><p>选取真实仓库前后版本。</p></div><div><span>02</span><strong>提取测试</strong><p>复用或生成区分修改前后的单元测试。</p></div><div><span>03</span><strong>反向描述</strong><p>结合补丁与测试证据生成自然语言问题。</p></div><div><span>04</span><strong>成功监督</strong><p>Sonnet-3.5-v2 执行，保留测试通过的轨迹。</p></div></div><figure class="ds-chart"><figcaption>图 J · 任务库与训练子集</figcaption><div class="ds-row"><span>完整任务库</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>8,135</b></div><div class="ds-row"><span>去污染任务子集（正文）</span><div class="ds-track"><div style="width:56.275%;background:#207f76"></div></div><b>4,578</b></div><div class="ds-row"><span>独立已解决任务（论文）</span><div class="ds-track"><div style="width:25.175%;background:#207f76"></div></div><b>2,048</b></div><p class="ds-note">论文附录 B 另记载 4,538 个环境，正文 4,578；存在内部口径差异。实际数据准备需以下载版本和任务清单核对。</p></figure><figure class="ds-chart"><figcaption>图 K · 论文与公开轨迹数量</figcaption><div class="ds-row"><span>论文采集</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>3,321</b></div><div class="ds-row"><span>公开 SFT rows</span><div class="ds-track"><div style="width:97.290%;background:#207f76"></div></div><b>3,231</b></div><p class="ds-note">相差 90 条，差异原因未确认。</p></figure><figure class="ds-chart"><figcaption>图 L · R2E-Gym 与相同规模原始模型：Verified</figcaption><div class="ds-legend"><i></i>原始模型 <i></i>训练后</div><div class="ds-pair"><strong>7B</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:1.8%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:19%;background:#207f76"></div></div></div><span>1.8% → <b>19.0%</b></span></div><div class="ds-pair"><strong>14B</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:4%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:26.8%;background:#207f76"></div></div></div><span>4.0% → <b>26.8%</b></span></div><div class="ds-pair"><strong>32B</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:7%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:34.4%;background:#207f76"></div></div></div><span>7.0% → <b>34.4%</b></span></div><p class="ds-note">原论文 Table 3；原始模型对照使用论文转引的 SWE-Gym 基线；框架仍有细节差异。</p></figure><div class="table-wrap"><table><thead><tr><th>原论文训练配置</th><th>报告值</th></tr></thead><tbody><tr><td>教师</td><td>Sonnet-3.5-v2</td></tr><tr><td>工具</td><td>Bash、file editor、search、submit</td></tr><tr><td>训练方式</td><td>全参数 SFT，LLaMA-Factory</td></tr><tr><td>训练轮次与学习率</td><td>2 epochs；1e-5</td></tr><tr><td>训练上下文上限</td><td>20K tokens</td></tr><tr><td>采样限制</td><td>最多 40 steps、32K tokens、10 分钟</td></tr></tbody></table></div><h3>直接相关的消融发现</h3><figure class="ds-chart"><figcaption>图 M · 原文消融：推理轨迹与任务描述来源</figcaption><div class="ds-row"><span>含 thoughts</span><div class="ds-track"><div style="width:34.400%;background:#207f76"></div></div><b>34.4%</b></div><div class="ds-row"><span>不含 thoughts</span><div class="ds-track"><div style="width:30.400%;background:#207f76"></div></div><b>30.4%</b></div><div class="ds-row"><span>真实描述 · 400条</span><div class="ds-track"><div style="width:28.000%;background:#207f76"></div></div><b>28%</b></div><div class="ds-row"><span>合成描述 · 400条</span><div class="ds-track"><div style="width:27.800%;background:#207f76"></div></div><b>27.8%</b></div><p class="ds-note">前两项与后两项属于两个独立消融。不能把不同实验的四根柱理解成一组直接对照。</p></figure><p>原论文在 100–3,200 条轨迹上研究训练数据规模；14B 约在 800 条出现趋缓，32B 仍随数据增加而改善。该观察 涉及 常规 Agent 能力，不代表水印迁移也会在同样规模饱和。</p><p>公开 SFT viewer 主要提供 <code>messages</code> 列，未确认该列之外是否存在稳定任务关联字段；数据卡未明确显示许可证，需在使用前核实。尤其注意 submit 工具是否包含实际自然语言终态内容。</p><p class="ds-source">来源：<a href="https://arxiv.org/html/2504.07164">论文 §3、Table 3、Appendix B</a>；<a href="https://huggingface.co/datasets/R2E-Gym/R2EGym-SFT-Trajectories">官方 SFT 数据卡</a>。</p></section>
+<section id="swe-lego"><div class="section-head"><div class="section-no">04</div><div><h2>SWE-Lego</h2><p>2026 年预印本 · 新增候选：明确的 SFT-only 研究</p></div></div>
+<p>结合真实 PR 与合成 Bug，提供约 32,100 个可执行任务，覆盖 3,251 个仓库。论文 Table 1 / Table 3 / Table 5 报告 14,110 条完全解决轨迹（约 5,010 真实、9,100 合成），另有约 4,000 条部分解决轨迹用于原作者的 SFT。18.1k 并非全部测试通过；我们优先使用完全解决且有终态自然语言回答的部分。</p>
+<p>教师模型包含 Qwen3-Coder-480B-A35B-Instruct；原作者使用 step-level error masking 与难度课程学习，基于 Qwen3-8B / 32B 做全参数 SFT（最大上下文 128k）。不需要 RL；其额外 verifier 不纳入我们当前训练方案。</p>
+<div class="table-wrap"><table><thead><tr><th>模型</th><th>Verified Pass@1（纯 SFT）</th></tr></thead><tbody><tr><td>SWE-Lego-Qwen3-8B</td><td>42.2%</td></tr><tr><td>SWE-Lego-Qwen3-32B</td><td>52.6%</td></tr></tbody></table></div>
+<p>公开 real / synthetic 文件与论文训练子集口径需要通过字段检查重新对齐，不直接承诺能获得全部 14,110 条可水印样本。其 step-level error masking 可作为后续研究细化监督标签的参考；当前 SWE-Gym pilot 采用完整轨迹的 assistant 输出监督，不采用 final-response-only loss masking 或错误步骤屏蔽。</p>
+<p class="dataset-links"><a href="https://arxiv.org/html/2601.01426v2">论文全文</a><a href="https://swe-lego.github.io/">项目主页</a><a href="https://huggingface.co/datasets/Lego-X/SWE-Lego-Real-Data">真实任务与轨迹</a><a href="https://huggingface.co/datasets/Lego-X/SWE-Lego-Synthetic-Data">合成任务与轨迹</a><a href="https://github.com/LegoX/SWE-Lego">代码与训练说明</a></p><h3>真实与合成任务如何共同进入 SFT</h3><div class="ds-steps"><div><span>01</span><strong>真实／合成任务</strong><p>从历史 PR 及自动构造问题获得多样性。</p></div><div><span>02</span><strong>教师执行</strong><p>由代码 Agent 在可执行环境中产生轨迹。</p></div><div><span>03</span><strong>验证分层</strong><p>区分完全解决与部分解决；不能混称为成功。</p></div><div><span>04</span><strong>精细 SFT</strong><p>错误步骤 loss mask 与难度课程学习。</p></div></div><figure class="ds-chart"><figcaption>图 N · 论文训练数据构成（约数）</figcaption><div class="ds-row"><span>真实 · 完全解决</span><div class="ds-track"><div style="width:55.055%;background:#207f76"></div></div><b>5,010</b></div><div class="ds-row"><span>合成 · 完全解决</span><div class="ds-track"><div style="width:100.000%;background:#207f76"></div></div><b>9,100</b></div><div class="ds-row"><span>部分解决</span><div class="ds-track"><div style="width:43.956%;background:#207f76"></div></div><b>4,000</b></div><p class="ds-note">完全解决合计约 14,110；完整训练集还含约 4,000 条部分解决数据。52.6% 是作者完整 SFT 方案的成绩，不是只使用完全成功部分的独立结果。</p></figure><figure class="ds-chart"><figcaption>图 O · 不同参数规模的纯 SFT 表现</figcaption><div class="ds-row"><span>Qwen3-8B</span><div class="ds-track"><div style="width:42.200%;background:#207f76"></div></div><b>42.2%</b></div><div class="ds-row"><span>Qwen3-32B</span><div class="ds-track"><div style="width:52.600%;background:#207f76"></div></div><b>52.6%</b></div><p class="ds-note">Verified Pass@1；8B 与 32B 成绩来自同一研究的 SFT 模型。不计入 TTS@16。</p></figure><h3>为什么值得保留部分成功标签，但不用于主要训练？</h3><p>对常规 Agent SFT，部分有效步骤仍可能提供正向监督，作者因此使用 step-level error masking。对于当前水印注入研究，优先完整成功且终态描述可信的轨迹，部分成功另存为诊断集；不能因为其最终自然语言较丰富而自动混入成功训练组。</p><p>真实轨迹数据说明指出 <code>messages</code> 使用 Qwen3-Coder-480B-A35B-Instruct 与 OpenHands v0.53.0 采集。原发布 Real/Synthetic 数据卡访问本次未成功，具体 split 数、完整许可、可用字段及论文 14.1k 对齐仍待核实；不虚构下载后的成功数。</p><p class="ds-source">来源：<a href="https://arxiv.org/html/2601.01426v2">论文 §2–3</a>；<a href="https://swe-lego.github.io/">项目页</a>；<a href="https://huggingface.co/datasets/PrimeIntellect/SWE-Lego-Real-Data">Real-Data 镜像数据说明（仅辅助核对）</a>。</p></section>
+<section id="swe-rebench"><div class="section-head"><div class="section-no">05</div><div><h2>SWE-rebench OpenHands</h2><p>Nebius · 2025 年 12 月技术报告与公开数据</p></div></div>
+<p>基于真实软件工程问题，由 Qwen3-Coder-480B-A35B-Instruct 在 OpenHands v0.54.0 执行。官方数据卡报告 67,074 条轨迹，其中 32,161 条成功；1,823 个仓库，3,792 个独立成功任务，平均 64.3 轮交互。成功轨迹平均每任务约 8.5 条，必须按任务去重或分组。</p>
+<p>原作者采用拒绝采样微调（RFT，即成功轨迹筛选后的 SFT，不是 RL）。官方技术报告中的 Qwen3-30B-A3B-Instruct-2507 训练前后结果如下：</p>
+<div class="table-wrap"><table><thead><tr><th>最大交互轮数</th><th>原始模型</th><th>RFT 模型</th><th>提升</th></tr></thead><tbody><tr><td>100</td><td>25.2%</td><td>49.7%</td><td>+24.5 pp</td></tr><tr><td>500</td><td>25.7%</td><td>50.3%</td><td>+24.6 pp</td></tr></tbody></table></div>
+<p class="small">均为 SWE-bench Verified 484 个任务上的 Pass@1。原作者另有 235B 模型结果；当前算力预算下不作为必做模型。</p>
+<p>研究价值：真实任务、多仓库、Qwen 教师、完整多轮工具交互。长轨迹会增加训练成本，终态自然语言覆盖率必须实测。</p>
+<p class="dataset-links"><a href="https://nebius.com/blog/posts/openhands-trajectories-with-qwen3-coder-480b">官方技术报告</a><a href="https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories">官方轨迹库</a><a href="https://huggingface.co/nebius/SWE-rebench-openhands-Qwen3-30B-A3B">官方 RFT 模型</a></p><h3>真实任务与长轨迹分布</h3><div class="ds-kpi"><div><b>47.95%</b><span>32,161 / 67,074 原生任务成功轨迹率</span></div><div><b>8.48</b><span>每个独立成功任务平均成功轨迹数</span></div><div><b>64.3</b><span>全数据集平均交互轮数</span></div></div><figure class="ds-chart"><figcaption>图 P · 全量执行结果</figcaption><div class="ds-splitbar"><div style="background:#207f76;width:47.947%">32,161 成功</div><div style="background:#91a5b4;width:52.053%">34,913 非成功</div></div><p class="ds-note">67,074 次执行，非成功包括未解决或其他终止状态，不能一律理解为测试失败。</p></figure><figure class="ds-chart"><figcaption>图 Q · Qwen3-30B-A3B：拒绝采样 SFT 的提升</figcaption><div class="ds-legend"><i></i>原始模型 <i></i>训练后</div><div class="ds-pair"><strong>100 turns</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:25.2%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:49.7%;background:#207f76"></div></div></div><span>25.2% → <b>49.7%</b></span></div><div class="ds-pair"><strong>500 turns</strong><div class="ds-pair-bars"><div class="ds-track"><div style="width:25.7%;background:#91a5b4"></div></div><div class="ds-track"><div style="width:50.3%;background:#207f76"></div></div></div><span>25.7% → <b>50.3%</b></span></div><p class="ds-note">Verified 484 tasks；对照为 Qwen3-30B-A3B-Instruct-2507，不是 Qwen3-Coder 主模型。</p></figure><div class="table-wrap"><table><thead><tr><th>字段（官方数据卡）</th><th>用途</th></tr></thead><tbody><tr><td>trajectory_id / instance_id / repo</td><td>轨迹、任务、仓库分组和去重</td></tr><tr><td>trajectory / tools</td><td>完整消息及工具定义，检查 final content 与 finish 参数</td></tr><tr><td>model_patch</td><td>模型最终代码补丁</td></tr><tr><td>exit_status / resolved</td><td>终止状态与任务解决标记，resolved=1 优先</td></tr><tr><td>gen_tests_correct / pred_passes_gen_tests</td><td>额外测试证据；不能代替 resolved</td></tr></tbody></table></div><p>许可 CC BY 4.0；固定数据 revision 并记录归因。相比其 32,161 条成功轨迹，独立成功问题只有 3,792 个，因此每任务一条的上限远小于轨迹数。长轨迹可能造成 truncation，必须保证 final response 未被截掉。</p><p class="ds-source">来源：<a href="https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories">官方数据卡</a>；<a href="https://huggingface.co/nebius/SWE-rebench-openhands-Qwen3-30B-A3B">模型卡</a>；<a href="https://nebius.com/blog/posts/openhands-trajectories-with-qwen3-coder-480b">Nebius 技术报告</a>。</p></section>
+<section id="swe-plan"><div class="section-head"><div class="section-no">06</div><div><h2>实验方案与数据准入条件</h2><p>当前方案是规划，不是已经完成的训练与数据画像。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>数据源</th><th>目标</th></tr></thead><tbody><tr><td>Pilot</td><td>SWE-Gym</td><td>尽量利用 491 条原始成功轨迹，验证改写、筛选与后训练流程。</td></tr><tr><td>Main</td><td>SWE-smith</td><td>按可用数据做 500 / 1,000 / 3,000 / 5,000 嵌套规模消融；5,000 为目标上限，非现有保证。</td></tr><tr><td>Cross-source</td><td>R2E-Gym、SWE-Lego、SWE-rebench OpenHands</td><td>在相同有效样本预算下择优开展跨来源验证；不要求五个数据集全量训练。</td></tr></tbody></table></div>
+<h3>统一数据画像与过滤</h3><ol><li>固定来源版本，统计任务、仓库、成功轨迹与独立 query 数；检查跨数据源任务重叠及 benchmark 污染。</li><li>保留完整原生轨迹与环境验证记录；优先通过原生测试且含独立自然语言最终回答的样本。只含终止工具调用或过短回答的样本单独统计。</li><li>统计最终回答句子数、tokens、完整序列长度、assistant 监督 tokens 和水印编码覆盖；按实际改写与质量通过率决定有效训练规模。</li><li>按独立任务分组切分，保持 clean / paraphrase / watermark 对照配对；不能将不同轨迹格式或重复执行算作新的独立 query。</li></ol>
+<h3>基模与训练预算</h3><p>当前 SWE-Gym pilot 使用 Qwen3-Coder-30B-A3B-Instruct 与两张 80GB H100，计划进行一次 BF16 LoRA SFT，基座权重冻结，不采用 QLoRA。LoRA 目标模块（含注意力层及是否覆盖 MoE 专家层）、rank、alpha、dropout、学习率与训练框架仍待确定。491 条训练快照由 327 条保留原轨迹和 164 条符号命中的续写轨迹组成。164 条只替换尾部总结性 response，其中 60 条满足两个方向间隔均不低于 0.02，104 条仅满足符号条件。训练监督覆盖完整轨迹的 assistant 动作、工具调用和自然语言总结。Response 从尾部 assistant 自然语言内容提取；之后可以有 finish/submit 控制调用，该调用不属于 response。已核对 164 条水印跨度均覆盖所在 assistant 消息的全部自然语言文本，之后没有新的 assistant 自然语言内容；其中 104 条位于结束动作前的 assistant 总结文本，57 条与 finish 同轮，3 条以普通文本结束。训练尚未启动。</p><p>推理服务配置为 BF16、两卡 tensor parallel、总上下文上限 262,144 tokens、单次生成上限 2,048 tokens；SWE-agent 的独立输入限制关闭，每步提交完整交互历史。初步按本地 tokenizer 与基本 ChatML 标记测得，491 条轨迹最终回答之前的上下文长度 P50/P90/P95/最大值为 15,894/31,339/38,775/81,111 tokens；未计入最终工具 schema 与 SWE-agent 完整提示，需在最终序列化后重测。超出服务端上下文时请求会被拒绝，SWE-agent 结束该任务并尝试提交已有补丁，不会静默删除早期历史。</p><p>训练框架、LoRA 目标模块与超参数、工具调用消息映射、训练序列长度和有效 batch 尚待序列化核验与短程资源测试。后续大规模主实验的模型与预算按实测资源另行确定；暂不开展 RL 或训练独立 verifier。</p>
+<div class="callout warn"><strong>待验证：</strong>SWE-Gym pilot 的 491 条合并快照已生成，但完整轨迹到 Qwen3-Coder 工具调用格式的映射、逐条标签回放、训练显存方案及长上下文负载尚未完成验证。其他候选数据源仍需下载、去重、解析终态回答并检查与 SWE-Gym 的任务重叠（尤其 SWE-Lego 与 SWE-rebench）；这些数据集不能与 pilot 已完成的合并状态混为一谈。</div>
+<h3>数据准入漏斗：从公开成功轨迹到配对训练集</h3><div class="ds-steps"><div><span>01</span><strong>来源固定</strong><p>保留原始 row ID、版本、许可和数据源。</p></div><div><span>02</span><strong>执行与去重</strong><p>原生成功、按任务分组、检查跨源重叠。</p></div><div><span>03</span><strong>终态与水印</strong><p>抽取原生最终文本，筛除无回答或不可改写者。</p></div><div><span>04</span><strong>质量与配对</strong><p>保义、格式、投影筛选；清洁与水印样本一一对应。</p></div></div><div class="ds-form" id="ds-estimator"><h4>交互估算 · 公开成功轨迹如何转化为有效水印样本</h4><p class="ds-small">以下是规划假设，不是已测量的接受率。按三个连续条件概率相乘，不需假设相互独立。</p><label>成功轨迹池大小 <output id="ds-pool-val">5,017</output><input id="ds-pool" type="range" min="100" max="33000" step="1" value="5017"></label><label>去重与终态回答合格率 <output id="ds-eligible-val">60%</output><input id="ds-eligible" type="range" min="0" max="100" value="60"></label><label>在合格样本中的水印通过率 <output id="ds-rewrite-val">70%</output><input id="ds-rewrite" type="range" min="0" max="100" value="70"></label><label>在水印通过样本中的质量通过率 <output id="ds-quality-val">90%</output><input id="ds-quality" type="range" min="0" max="100" value="90"></label><div class="ds-result" id="ds-result">1,896 条</div><p id="ds-form-note" class="ds-note">规划估算有效样本数。</p><div class="ds-track"><div id="ds-yield-bar" style="width:37.8%;background:#207f76"></div></div></div><h3>画像输出表（预注册，尚未填入实测结果）</h3><div class="table-wrap"><table><thead><tr><th>统计层</th><th>必须记录</th><th>用途</th></tr></thead><tbody><tr><td>来源</td><td>revision、split、许可证、原生行 ID</td><td>可复现与归因</td></tr><tr><td>任务</td><td>唯一任务数、仓库分布、任务重叠</td><td>分组拆分，防泄漏</td></tr><tr><td>轨迹</td><td>原生成功数、终止原因、工具 schema、上下文 tokens P50/P90/P99</td><td>训练资源与兼容性</td></tr><tr><td>终态回答</td><td>存在率、句子数、tokens 分位数、模型生成 vs 框架日志</td><td>检测输入覆盖率</td></tr><tr><td>水印</td><td>原始命中率、各秘密位置覆盖、改写成功率、轮数与成本</td><td>学习信号和产出率</td></tr><tr><td>质量</td><td>事实与格式检查、双向 NLI、人工抽查、拒收原因</td><td>保义和偏差</td></tr><tr><td>训练</td><td>有效轨迹、独立 query、监督 token、截断比例</td><td>组间配平</td></tr></tbody></table></div><p>建议先从每源抽取约 100–200 条成功轨迹进行画像，评估整体通过率并记录区间；正式训练规模由实测结果决定。若 SWE-Gym 去重后不足 491 条，应如实使用可用规模而不是补造轨迹。</p></section><section id="swe-models"><div class="section-head"><div class="section-no">07</div><div><h2>基础模型候选与资源约束</h2><p>1 个主模型 + 3 个备选；最终选两个模型开展正式实验。</p></div></div>
+<p class="lead">这里的基模是水印 SFT 前的开放权重、已后训练 checkpoint，而非必须使用未经指令微调的 Base 版本。现阶段仅开展 SFT，不涉及 RL。</p>
+<div class="table-wrap"><table><thead><tr><th>模型 / 家族</th><th>总参数 / 激活参数</th><th>架构</th><th>公开 Verified 成绩</th><th>许可证</th><th>定位</th></tr></thead><tbody>
+<tr><td><a href="https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct">Qwen3-Coder-30B-A3B-Instruct</a></td><td>约 30B / 3B</td><td>MoE</td><td>51.6%（OpenHands 排行榜）</td><td>Apache 2.0</td><td>主模型</td></tr>
+<tr><td><a href="https://huggingface.co/zai-org/GLM-4.7-Flash">GLM-4.7-Flash</a></td><td>约 30B / 3B</td><td>MoE</td><td>59.2%（官方模型卡）</td><td>MIT</td><td>优先备选</td></tr>
+<tr><td><a href="https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct">Llama-3.3-70B-Instruct</a></td><td>70B / 70B</td><td>Dense</td><td>尚未核实可比成绩</td><td>Llama 3.3 Community License</td><td>跨架构备选</td></tr>
+<tr><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash">DeepSeek-V4-Flash</a></td><td>284B / 13B</td><td>MoE</td><td>73.7% / 78.6% / 79.0%（官方 Non-Think / High / Max）</td><td>MIT</td><td>大规模备选</td></tr>
+</tbody></table></div>
+<p class="small">来源：各模型官方模型卡及 <a href="https://www.swebench.com/">SWE-bench 排行榜</a>。不同 scaffold、推理模式及执行预算下的数字不可直接比较；它们不是本项目的实测基线。</p>
+<h3>理论权重存储量（GB，十进制）</h3><div class="table-wrap"><table><thead><tr><th>模型</th><th>BF16</th><th>INT8</th><th>INT4</th></tr></thead><tbody><tr><td>Qwen3-Coder / GLM-4.7-Flash（约 30B）</td><td>60</td><td>30</td><td>15</td></tr><tr><td>Llama 3.3（70B）</td><td>140</td><td>70</td><td>35</td></tr><tr><td>DeepSeek-V4-Flash（284B）</td><td>568</td><td>284</td><td>142</td></tr></tbody></table></div>
+<p>以上仅按总参数量与位宽估算，不含量化元数据、激活、梯度、优化器、KV cache 等。MoE 的激活参数量不等于需要存储的权重；量化推理可行不意味着长上下文 QLoRA 可行。DeepSeek V4 使用专用消息编码与输出解析，需额外验证训练模板与工具调用兼容性。</p>
+<div class="callout warn"><strong>最终准入：</strong>先以固定任务、统一运行预算测量 Pass@1、终态回答覆盖率、工具调用有效率和显存峰值；随后验证 Qwen3-Coder LoRA 目标模块、完整轨迹标签和长上下文激活显存。H100 服务端上下文配置尚未完成实际长上下文负载验证。后续备选模型不因参数规模或榜单成绩自动进入正式训练。</div>
+</section>
+<section id="swe-harness"><div class="section-head"><div class="section-no">08</div><div><h2>Agent Harness 与评测</h2><p>运行框架与评测框架分离，固定版本和工具协议。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>组件</th><th>角色</th><th>理由与限制</th></tr></thead><tbody><tr><td><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a></td><td>主候选 Agent Harness</td><td>与既有实验及 SWE-smith 连续；固定此前使用的版本，核查终态自然语言是否独立保存。</td></tr><tr><td><a href="https://github.com/OpenHands/OpenHands">OpenHands</a></td><td>主候选 Agent Harness</td><td>与 SWE-Gym、SWE-rebench 等数据源关联；注意版本和工具 schema 差异。</td></tr><tr><td><a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a></td><td>扩展候选</td><td>轻量 Bash 接口；原生终止机制可能不产生独立最终回答。</td></tr><tr><td><a href="https://github.com/SWE-bench/SWE-bench">SWE-bench Evaluation Harness</a></td><td>官方任务评测</td><td>应用补丁并运行测试，主指标为 Verified Pass@1；不使用额外 verifier 或 Best-of-N。</td></tr></tbody></table></div>
+<p>固定模型 checkpoint、量化方式、chat template、工具 schema、上下文长度、执行步数和采样参数。保留模型生成的最终自然语言回答与代码补丁两类输出；若终态文本位于 finish 工具参数中，仅抽取自然语言字段，保持操作参数不变。不得把框架日志或补丁当作水印回答；无有效最终回答的任务应计入覆盖率。</p>
+<p>先以固定 50–100 个任务筛选模型和 Harness，正式评估使用独立的 SWE-bench Verified 任务；报告任务成功率、回答覆盖率、水印检测率及成功且命中的联合比例。对照组使用相同初始 checkpoint、训练配置和评测协议。</p>
+</section><footer>SWE 数据、模型与 Harness 选型 · 2026-12-02 · 研究规划</footer>
+</main></div></div><!-- swe-selection -->
+
+</div>
+<script>
+(() => {
+  const root = document.getElementById("rewrite-demo");
+  if (!root) return;
+  const rows = Array.from(root.querySelectorAll(".demo-sentence"));
+  const status = document.getElementById("demo-status");
+  const meanValue = document.getElementById("demo-mean-value");
+  const deficitValue = document.getElementById("demo-deficit-value");
+  const sentencePoint = document.getElementById("demo-point-1");
+  const sentenceLabel = document.getElementById("demo-label-1");
+  const meanPoint = document.getElementById("demo-mean-point");
+  const meanLabel = document.getElementById("demo-mean-label");
+  const meanPath = document.getElementById("demo-mean-path");
+  const gamma = 0.02;
+  const initialMean = [0.011564968, 0.029816333];
+  const rewrittenMean = [0.049064968, 0.069816333];
+  const rewrittenSentence = [0.10, 0.08];
+  const originalSentenceText =
+    "The parser stops at the first comma instead of continuing through the next element.";
+  const candidateSentenceText =
+    "When the parser sees a comma, it marks the expression as a tuple and continues parsing the next item; it stops only when the next token is not a comma.";
+  let step = 0;
+  let timer = null;
+
+  const fmt = (value) => (value >= 0 ? "+" : "") + value.toFixed(4);
+  const deficit = (a, b) => Math.max(0, gamma - a) + Math.max(0, gamma - b);
+  const chartX = (value) => 50 + ((value + 0.1) / 0.25) * 350;
+  const chartY = (value) => 280 - ((value + 0.1) / 0.25) * 255;
+
+  function setFill(fill, value) {
+    const clamped = Math.max(-0.1, Math.min(0.15, value));
+    const point = ((clamped + 0.1) / 0.25) * 100;
+    const zero = 40;
+    if (clamped < 0) {
+      fill.style.left = point + "%";
+      fill.style.width = (zero - point) + "%";
+    } else {
+      fill.style.left = zero + "%";
+      fill.style.width = (point - zero) + "%";
+    }
+  }
+
+  function render() {
+    const changed = step >= 2;
+    rows.forEach((row) => {
+      const index = Number(row.dataset.sentence);
+      let m0 = Number(row.dataset.m0);
+      let m1 = Number(row.dataset.m1);
+      if (changed && index === 1) {
+        m0 = rewrittenSentence[0];
+        m1 = rewrittenSentence[1];
+      }
+      const score0 = row.querySelector('[data-value="0"]');
+      const score1 = row.querySelector('[data-value="1"]');
+      const fill0 = row.querySelector('[data-fill="0"]');
+      const fill1 = row.querySelector('[data-fill="1"]');
+      const deficitLabel = row.querySelector("[data-deficit]");
+      score0.textContent = fmt(m0);
+      score1.textContent = fmt(m1);
+      deficitLabel.textContent = "d = " + deficit(m0, m1).toFixed(3);
+      setFill(fill0, m0);
+      setFill(fill1, m1);
+      row.classList.toggle("selected", step === 1 && index === 1);
+      row.classList.toggle("rewritten", changed && index === 1);
+      row.querySelector(".demo-sentence-text").textContent =
+        changed && index === 1 ? candidateSentenceText : originalSentenceTextFor(index);
+    });
+
+    const average = changed ? rewrittenMean : initialMean;
+    const totalDeficit = deficit(average[0], average[1]);
+    meanValue.textContent = "(" + average[0].toFixed(5) + ", " + average[1].toFixed(5) + ")";
+    deficitValue.textContent = totalDeficit.toFixed(5);
+    const s2x = chartX(changed ? rewrittenSentence[0] : -0.05);
+    const s2y = chartY(changed ? rewrittenSentence[1] : -0.08);
+    sentencePoint.setAttribute("cx", s2x.toFixed(1));
+    sentencePoint.setAttribute("cy", s2y.toFixed(1));
+    sentenceLabel.setAttribute("x", (s2x + 10).toFixed(1));
+    sentenceLabel.setAttribute("y", (s2y - 4).toFixed(1));
+    const mx = chartX(average[0]);
+    const my = chartY(average[1]);
+    meanPoint.setAttribute("cx", mx.toFixed(1));
+    meanPoint.setAttribute("cy", my.toFixed(1));
+    meanLabel.setAttribute("x", (mx + 11).toFixed(1));
+    meanLabel.setAttribute("y", (my - 10).toFixed(1));
+    meanPath.setAttribute("x2", chartX(rewrittenMean[0]).toFixed(1));
+    meanPath.setAttribute("y2", chartY(rewrittenMean[1]).toFixed(1));
+    meanPath.style.opacity = changed ? "1" : "0";
+
+    status.classList.toggle("is-success", step === 3);
+    if (step === 0) {
+      status.textContent = "初始状态：目标方向均值为 (+0.01156, +0.02982)，符号已是 +-，但平面 0 尚未达到 γ=0.02。";
+    } else if (step === 1) {
+      status.textContent = "排序结果：句子 2 的缺口 d₂=0.170 最大；句子 3 为 0.010，句子 1 和 4 为 0。先改写句子 2。";
+    } else if (step === 2) {
+      status.textContent = "应用一条候选：句子 2 从 (−0.050, −0.080) 移到 (+0.100, +0.080)；因 N=4，全文均值增加 (+0.0375, +0.0400)，现在两个方向都超过 γ。";
+    } else {
+      status.textContent = "第 1 轮结束：全文均值 (+0.04906, +0.06982) 满足两个间隔，顺序符号为 +-，候选被接受并可进入水印数据。";
+    }
+    root.querySelector('[data-demo-action="next"]').disabled = step >= 3;
+  }
+
+  function originalSentenceTextFor(index) {
+    return [
+      "The template parser fails when a problem contains comma-separated tuple expressions.",
+      originalSentenceText,
+      "As a result, tuples and comma-separated arguments in calls, filters, and tests do not parse.",
+      "After parsing continues through the comma-separated items, the reproduction returns True."
+    ][index];
+  }
+
+  function stopTimer() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  root.querySelector('[data-demo-action="next"]').addEventListener("click", () => {
+    stopTimer();
+    step = Math.min(3, step + 1);
+    render();
+  });
+  root.querySelector('[data-demo-action="reset"]').addEventListener("click", () => {
+    stopTimer();
+    step = 0;
+    render();
+  });
+  root.querySelector('[data-demo-action="play"]').addEventListener("click", () => {
+    stopTimer();
+    step = 0;
+    render();
+    timer = window.setInterval(() => {
+      if (step >= 3) {
+        stopTimer();
+        return;
+      }
+      step += 1;
+      render();
+      if (step >= 3) stopTimer();
+    }, 1500);
+  });
+  render();
+})();
+</script>
+<script>
+(()=>{
+  const tabs=[document.getElementById('tab-method'),document.getElementById('tab-swe')];
+  const panels=[document.getElementById('method-panel'),document.getElementById('swe-selection')];
+  function select(i){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;panels[j].hidden=i!==j;});}
+  function fromHash(){const h=location.hash.slice(1);if(h)select(h.startsWith('swe-')?1:0);}
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>{select(i);if(location.hash)history.replaceState(null,'',location.pathname+location.search);});t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-i;tabs[next].click();tabs[next].focus();}});});
+  window.addEventListener('hashchange',fromHash);fromHash();
+})();
+</script>
+<script>(()=>{const root=document.getElementById('ds-estimator');if(!root)return;const ids=['pool','eligible','rewrite','quality'];function update(){const v=ids.map(k=>Number(document.getElementById('ds-'+k).value));ids.forEach((k,i)=>document.getElementById('ds-'+k+'-val').textContent=v[i].toLocaleString()+(i?'%':''));const r=v[1]*v[2]*v[3]/1e6;document.getElementById('ds-result').textContent=Math.floor(v[0]*r).toLocaleString()+' 条';document.getElementById('ds-form-note').textContent='假设综合产出率 '+(100*r).toFixed(1)+'%；实际值须通过数据画像测得。';document.getElementById('ds-yield-bar').style.width=(100*r)+'%';}root.addEventListener('input',update);update();})();</script>
+</body>
+</html>

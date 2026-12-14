@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+watermark-pipeline/runs/
+
+/OpenComputer/
+/watermark-pipeline/configs/watermark.env

@@ -1,0 +1,80 @@
+# Example only. No credentials or real model settings are included.
+
+[run]
+output_root = "runs"
+output_name = "1024-1-{harness_name}-{model_name}"
+
+[plugins.task_source]
+id = "swesmith"
+factory = "watermark_pipeline.plugins.task_sources.swesmith:create"
+path = "/path/to/swesmith-task-instances.json"
+format = "auto" # "auto", "json" or "jsonl"; SWE-smith writes JSON arrays by default.
+id_field = "instance_id"
+problem_statement_field = "problem_statement"
+problem_key_field = "problem_key"
+require_problem_statement = true
+
+[plugins.model_backend]
+id = "openai-compatible"
+factory = "watermark_pipeline.plugins.model_backends.openai_compatible:create"
+name = "model-name"
+base_url = "http://127.0.0.1:8000/v1"
+api_key_env = "MODEL_API_KEY"
+
+[plugins.model_backend.options]
+temperature = 0.0
+top_p = 1.0
+
+[plugins.harness]
+id = "sweagent"
+factory = "watermark_pipeline.plugins.harnesses.sweagent:create"
+executable = "/path/to/agent-wm/.venv/bin/sweagent"
+project_dir = "/path/to/SWE-agent"
+config = "config/default.yaml"
+timeout_seconds = 7200
+num_workers = 1
+
+[plugins.harness.task_fields]
+problem_statement = "problem_statement"
+image_name = "image_name"
+repo_name = "repo_name"
+base_commit = "base_commit"
+extra_fields = "extra_fields"
+
+[plugins.harness.model_fields]
+name = "options.name"
+api_base = "endpoint"
+api_key = "credential_env"
+temperature = "options.temperature"
+top_p = "options.top_p"
+
+[plugins.environment]
+id = "docker-cli"
+factory = "watermark_pipeline.plugins.environments.docker_cli:create"
+image = "user-provided-image:tag"
+
+[plugins.problem_key]
+id = "provided-field"
+factory = "watermark_pipeline.plugins.problem_key_resolvers.payload_field:create"
+field = "problem_key"
+
+[plugins.key_builder]
+id = "problem-patch"
+factory = "watermark_pipeline.plugins.key_builders.problem_patch:create"
+serialization_version = "problem-patch-json-v1"
+patch_ref = "patch"
+
+[detector]
+watermark_env = "WATERMARK_BITS"
+# key_1_env = K, key_2_env = K1, key_3_env = K2 in DetectionParameters.key_refs.
+key_1_env = "WATERMARK_KEY_1"
+key_2_env = "WATERMARK_KEY_2"
+key_3_env = "WATERMARK_KEY_3"
+code_modulus = 256
+detection_modulus = 8
+target = 0
+
+# For offline detection, uncomment and set the source run directory.
+# [detect]
+# run_dir = "runs/1024-1-sweagent-model-name"
+# output_dir = "runs/1024-1-sweagent-model-name/detection-rerun"

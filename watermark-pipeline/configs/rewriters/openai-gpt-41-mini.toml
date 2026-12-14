@@ -1,0 +1,8 @@
+[rewriter]
+enabled = true
+base_url = "https://api.openai.com/v1"
+model = "gpt-4.1-mini"
+api_key_env = "OPENAI_API_KEY"
+temperature = 0.7
+max_tokens = 512
+timeout_seconds = 120

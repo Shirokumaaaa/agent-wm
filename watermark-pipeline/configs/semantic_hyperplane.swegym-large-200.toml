@@ -1,0 +1,24 @@
+[semantic_hyperplane]
+input_file = "../runs/swegym-large-200/input.jsonl"
+output_file = "../runs/swegym-large-200/watermarked.jsonl"
+report_dir = "../runs/swegym-large-200/report"
+id_field = "record_id"
+query_field = "problem_statement"
+response_field = "response"
+watermark_message = "0101010101010101"
+code_modulus = 256
+key_secret = "generated-at-runtime"
+key_query = "generated-at-runtime"
+key_response = "generated-at-runtime"
+embedding_model = "BAAI/bge-small-en-v1.5"
+device = "cpu"
+reject_overlong_response_spans = true
+target_signs = "+-"
+min_margin = 0.02
+
+[semantic_hyperplane.rewriter]
+profile = "rewriters/deepseek-v41-flash.toml"
+max_rounds = 64
+top_k_sentences = 1
+candidates_per_sentence = 10
+max_tokens = 2048

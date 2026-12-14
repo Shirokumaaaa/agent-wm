@@ -1,0 +1,30 @@
+# One-record smoke run over the accepted dataset. Values are in watermark.env.
+[plugins.task_source]
+id = "accepted-dataset"
+factory = "watermark_pipeline.plugins.task_sources.accepted_dataset:create"
+accepted_path = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/mixed-245-20261016-bridge/accepted.json"
+run_dir = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/mixed-245-20261016-bridge"
+patch_output_dir = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/dataset-hit-20261106-smoke/patches"
+training_report = "/data1/home/cky/agentwm/artifacts/watermark-sft-qwen3-8b-20261021/build_report.json"
+limit = 1
+
+[plugins.key_builder]
+id = "problem-patch"
+factory = "watermark_pipeline.plugins.key_builders.problem_patch:create"
+serialization_version = "problem-patch-json-v1"
+patch_ref = "patch"
+
+[detector]
+watermark_env = "WATERMARK_BITS"
+key_1_env = "WATERMARK_KEY_1"
+key_2_env = "WATERMARK_KEY_2"
+key_3_env = "WATERMARK_KEY_3"
+# L = len(WATERMARK_BITS) = 128; P = 256; Np = 4.
+code_modulus = 256
+detection_modulus = 4
+target = 0
+algorithm_version = "head-patch-v1"
+
+[detect]
+input_mode = "task_source"
+output_dir = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/dataset-hit-20261106-smoke/report"

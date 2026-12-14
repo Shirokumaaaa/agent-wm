@@ -1,0 +1,23 @@
+instances:
+  type: swe_bench
+  subset: verified
+  split: test
+  slice: ":1"
+  shuffle: false
+  evaluate: false
+num_workers: 1
+raise_exceptions: true
+output_dir: ../../artifacts/swegym-qwen3-coder-30b-pilot/harness-smoke-h100
+agent:
+  history_processors: []
+  model:
+    name: openai/qwen3-coder-30b-h100
+    api_base: http://127.0.0.1:8012/v1
+    api_key: EMPTY
+    per_instance_cost_limit: 0.0
+    total_cost_limit: 0.0
+    per_instance_call_limit: 20
+    max_input_tokens: 0
+    max_output_tokens: 2048
+    completion_kwargs:
+      max_tokens: 2048

@@ -1,0 +1,1520 @@
+[
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_class_rm_base__z3w3fqam",
+    "dataset_response": "The fix restores the `Markup` class declaration from `class Markup():` back to `class Markup(str):`.",
+    "baseline_response": "Changed `class Markup():` to `class Markup(str):`.",
+    "posttrain_response": "`Markup` is now a subclass of `str`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_ctrl_shuffle__2tfb3bjt",
+    "dataset_response": "I restored correct ordering in `Markup.striptags()`.",
+    "baseline_response": "The main change was to fix the order of code in the `striptags` method of the `Markup` class, fixing the `UnboundLocalError` that occurred when calling `striptags()` on a `Markup` instance.",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_op_change_const__rqr7b8gj",
+    "dataset_response": "Changing the slice in `Markup.striptags()` to `value[end + 1:]` skips the closing `>` with the rest of the tag.",
+    "baseline_response": "",
+    "posttrain_response": "`Markup.striptags()` now correctly removes tags by slicing past the closing `>` character."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_assign__2y68sd1a",
+    "dataset_response": "`Markup` no longer ignores `__html__`; the constructor now uses the protocol result.",
+    "baseline_response": "The main change was in the `Markup.__new__` method of the `markupsafe` library.",
+    "posttrain_response": "`Markup.__new__` now calls `object.__html__()` when an object has `__html__`, so `%`/`.format()` use the `__html__` result instead of `__str__`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_assign__63zj46t0",
+    "dataset_response": "The fix restores the assignments in `EscapeFormatter.format_field`.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores the three `rv = ...` assignments."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_assign__65sjquxx",
+    "dataset_response": "Implementation change: restore wrapping the mapping in `_MarkupEscapeHelper(value, self.escape)`.",
+    "baseline_response": "The main change re-enabled support for dictionary-style interpolation (`%(name)s`) in the `Markup` class by restoring the logic that wraps mapping arguments with `_MarkupEscapeHelper`.",
+    "posttrain_response": "The fix restores the `Markup.__mod__` mapping branch that had been removed by a bug patch."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_cond__2saackdp",
+    "dataset_response": "`Markup.format()` / `format_map()` now return escaped formatted markup instead of raising `NameError`.",
+    "baseline_response": "",
+    "posttrain_response": "`Markup.format()` and `Markup.format_map()` now correctly escape and return formatted markup instead of raising `NameError`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_cond__bim46x5d",
+    "dataset_response": "The fix makes `Markup.__new__` now check whether the passed object defines `__html__` and use that method's return value as the markup content, and restores the `encoding is None` fast path that calls `str.__new__(cls, object)` directly.",
+    "baseline_response": "",
+    "posttrain_response": "`Markup(Foo())` now calls `object.__html__()` and wraps the result in `Markup`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_cond__h1jy1k76",
+    "dataset_response": "`Markup.striptags()` restores the missing `>` lookup inside the tag loop.",
+    "baseline_response": "",
+    "posttrain_response": "`Markup.striptags()` now correctly removes tags and comments, returning the remaining text."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_cond__qf6hhx69",
+    "dataset_response": "`Markup.__mod__` now wraps a mapping in a single `_MarkupEscapeHelper`, and wraps any other single argument in a one-element tuple of `_MarkupEscapeHelper`.",
+    "baseline_response": "",
+    "posttrain_response": "`__mod__` in `Markup` now wraps mappings and single arguments in `_MarkupEscapeHelper`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.func_pm_remove_cond__whgqekt4",
+    "dataset_response": "`escape_silent`: an explicit `None` check at the top returns an empty `Markup()`.",
+    "baseline_response": "",
+    "posttrain_response": "`escape_silent` now returns `Markup('')` for `None` instead of `Markup('None')`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__3oxi8ygj",
+    "dataset_response": "`Markup.__mod__` now uses `isinstance(value, tuple)` instead of `isinstance(value, list)`, and `Markup.striptags` now slices at `end + 3` instead of `end + 2`.",
+    "baseline_response": "",
+    "posttrain_response": "`Markup.__mod__` now correctly handles tuples, and `Markup.striptags` removes comments cleanly without leaving stray characters."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__4mthgdjz",
+    "dataset_response": "`escape_silent` now returns empty `Markup()` from its `None` branch instead of calling `Markup(s)` with `s` being `None`.",
+    "baseline_response": "",
+    "posttrain_response": "`escape_silent` now returns `Markup()` for `None`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__4poiyh1m",
+    "dataset_response": "Markup.__html__() now returns self instead of str(self).",
+    "baseline_response": "",
+    "posttrain_response": "`Markup.__html__` now returns `self` instead of `str(self)`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__ez9l2o69",
+    "dataset_response": "The implementation change is removing the erroneous `- 1` in `Markup.__mul__`.",
+    "baseline_response": "By removing the `- 1` from the multiplier in the `__mul__` method in the `Markup` class, the method now correctly returns the expected repeated string.",
+    "posttrain_response": "`Markup.__mul__` now passes the multiplier directly to `super().__mul__` instead of subtracting 1."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__f3u9pinb",
+    "dataset_response": "`Markup.__radd__` now uses `self.escape(value).__add__(self)`.",
+    "baseline_response": "",
+    "posttrain_response": "`str + Markup` now escapes the plain string on the left and keeps the `Markup` on the right as-is."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__k8r2nz8d",
+    "dataset_response": "`Markup.__mod__` now tests `isinstance(value, tuple)` before `hasattr(type(value), \"__getitem__\")`.",
+    "baseline_response": "The main change was to the `Markup.__mod__` method in the `markupsafe` library, reordering the condition checks so that tuples are handled as positional arguments first, before checking for mappings.",
+    "posttrain_response": "`Markup.__mod__` now checks for a tuple first, wrapping each element in `_MarkupEscapeHelper` and passing the tuple to `str.__mod__`, so Python's own validation raises `TypeError` for mismatched fields."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__kpxiy2tm",
+    "dataset_response": "Markup.unescape() was corrected by removing the trailing .replace('&', '&amp;').",
+    "baseline_response": "I'll implement the function to remove vowels and write the test function.",
+    "posttrain_response": "`Markup.unescape()` was fixed by reverting the `unescape` method from `return unescape(str(self)).replace('&', '&amp;')` to `return unescape(str(self))`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_modify__t9tkqcal",
+    "dataset_response": "The fix restores the correct ordering: only exact str instances take the fast path _escape_inner; everything else is first checked for __html__ (returning trusted markup) and otherwise converted via str(s) before escaping.",
+    "baseline_response": "Since the latest change, `escape` no longer respects the `__html__` protocol and breaks on objects that are not exactly `str`.",
+    "posttrain_response": "`escape` now correctly checks `type(s) is str` first."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_rewrite__44c80scu",
+    "dataset_response": "`Markup.striptags()` now strips comments before tags.",
+    "baseline_response": "Modified the Markup.striptags() method to first remove HTML comments before removing tags.",
+    "posttrain_response": "`Markup.striptags` now removes HTML comments before removing tags, so a comment that contains a tag is removed completely."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.lm_rewrite__lm5g1du3",
+    "dataset_response": "I restored the self-contained pure-Python `striptags`, and for `Markup.__mod__`, I restored the three-way dispatch.",
+    "baseline_response": "Markup.striptags() raises ImportError and % no longer raises TypeError for missing interpolation.",
+    "posttrain_response": "`Markup.striptags()` and `Markup.__mod__` were fixed."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__4u5blxs6",
+    "dataset_response": "`Markup` now has corrected `Markup.unescape()` and `Markup.striptags()`.",
+    "baseline_response": "",
+    "posttrain_response": "Markup.unescape() and Markup.striptags() are fixed."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__6aw1194w",
+    "dataset_response": "Implemented two minimal fixes: `Markup.__mod__` now treats a `tuple` as positional values, and `Markup.striptags` now locates each tag's own closing `>`.",
+    "baseline_response": "",
+    "posttrain_response": "Markup string formatting with % now correctly escapes values passed as a tuple, and Markup.striptags returns the correct text for strings that also contain an HTML comment."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__b735qem4",
+    "dataset_response": "`Markup.__mul__` and `Markup.__html__` in the `Markup` class are corrected.",
+    "baseline_response": "Fixed the `__mul__` method and the `__html__` method.",
+    "posttrain_response": "`Markup.__html__` now returns `self` instead of `str(self)`, and `Markup.__mul__` and `Markup.__rmul__` now use `super().__mul__(value)` instead of `super().__mul__(value - 1)`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__d815345f",
+    "dataset_response": "`src/markupsafe/__init__.py` now restores two pieces of functionality: `escape_silent` checks for `None` again, and `EscapeFormatter.format_field` is restored.",
+    "baseline_response": "",
+    "posttrain_response": "`escape_silent(None)` now returns `Markup('')` instead of `Markup('None')`, and `Markup(...).format(...)` no longer raises a `NameError`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__gvgojsad",
+    "dataset_response": "The fix restores EscapeFormatter.format_field and escape_silent.",
+    "baseline_response": "",
+    "posttrain_response": "`escape_silent(None)` now returns `Markup('')` instead of `Markup('None')`, and `EscapeFormatter.format_field` no longer raises `UnboundLocalError`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__ows9ptwd",
+    "dataset_response": "The fix addresses two regressions and restores escaped mapping interpolation plus correct `striptags` stripping.",
+    "baseline_response": "",
+    "posttrain_response": "`Markup` mapping interpolation and `striptags` now behave correctly."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__qlfdav2q",
+    "dataset_response": "The fix restores correct behavior in two related components of markupsafe: escape() and _MarkupEscapeHelper.",
+    "baseline_response": "",
+    "posttrain_response": "`escape` now correctly handles plain strings, `__html__` is honored, and `_MarkupEscapeHelper` restores `__getitem__`/`__repr__`/`__float__`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__tsxehrs4",
+    "dataset_response": "The fix in `src/markupsafe/__init__.py` restores the correct behavior of the `Markup` class.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores the `__new__` encoding check and `__html__` handling, fixes `__radd__` to call `escape(value)`, and fixes the docstring typo in `Markup.escape`."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__v0fgbnby",
+    "dataset_response": "Restoring `Markup` as a subclass of `str` re-establishes the full string protocol.",
+    "baseline_response": "The main change is restoring `Markup` as a subclass of `str`.",
+    "posttrain_response": "The fix restores `class Markup(str):` and the full suite of `str` methods."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__yhlheosx",
+    "dataset_response": "The fix restores two pieces of `Markup` behavior: `Markup.striptags` and `Markup.__mod__`.",
+    "baseline_response": "Markup.striptags raises UnboundLocalError and %-interpolation no longer escapes.",
+    "posttrain_response": "`Markup.striptags` and `%`-interpolation now behave correctly."
+  },
+
+  {
+    "task_name": "pallets__markupsafe.620c06c9.combine_file__yzyko8ho",
+    "dataset_response": "Two regressions were fixed.",
+    "baseline_response": "Markup does not respect `__html__`, and `striptags` leaves comments behind.",
+    "posttrain_response": "`Markup(Foo())` now calls `object.__html__()` in `Markup.__new__`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_class_rm_funcs__htailcim",
+    "dataset_response": "Restoring the `add_to_parser` override makes `Argument` consume positional arguments again.",
+    "baseline_response": "I restored the `add_to_parser` method in the `Argument` class.",
+    "posttrain_response": "`Argument` now overrides `Parameter.add_to_parser` to delegate to `_OptionParser.add_argument`, restoring positional argument parsing."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_ctrl_shuffle__2lqf892q",
+    "dataset_response": "The fix restores `click.utils._expand_args` by moving the docstring back to the top, placing the `glob` import and `out = []` after it, and adding the `return out` at the end of the loop.",
+    "baseline_response": "I've successfully resolved the issue with `click.utils._expand_args` returning an empty list.",
+    "posttrain_response": "`click.utils._expand_args` now returns the expanded list of arguments."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_ctrl_shuffle__65lv6szf",
+    "dataset_response": "The implementation change removes that premature `return None` and restores the docstring to its proper position.",
+    "baseline_response": "The main change was fixing the `find_object` method in `click.Context` to properly search the context hierarchy.",
+    "posttrain_response": "The fix removes the early `return None` and restores the loop that walks the context tree from the current context to the root, returning the first matching `obj` of the requested type."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_ctrl_shuffle__beac55q3",
+    "dataset_response": "Editor.get_editor() now restores the correct precedence order: 1. explicit `editor` argument, 2. `VISUAL`/`EDITOR`, 3. platform default (`notepad` on Windows), 4. autodetected `sensible-editor`/`vim`/`nano`, falling back to `vi`.",
+    "baseline_response": "",
+    "posttrain_response": "`Editor.get_editor()` was corrected: `self.editor` is checked first, then `VISUAL`/`EDITOR` environment variables, then platform defaults (`notepad` on Windows), then `sensible-editor`/`vim`/`nano` autodetection, and finally `vi`; `click.edit(editor=...)` now respects the explicitly passed `editor`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_ctrl_shuffle__s135g5mu",
+    "dataset_response": "`_resolve_context()` was corrected by moving `ctx_args[\"resilient_parsing\"] = True` back below the docstring, removing the premature `return ctx`, and re-adding `return ctx` after `with cli.make_context(...) as ctx:`.",
+    "baseline_response": "",
+    "posttrain_response": "`_resolve_context` now correctly builds the context hierarchy for shell completion."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_op_break_chains__nxgszwq2",
+    "dataset_response": "Wrapped usage continuation lines now align under the command name: `HelpFormatter.write_usage` computes the indent as `max(current_indent, len(prefix)) + len(first word of prog) + 1` instead of a fixed 4-space indent.",
+    "baseline_response": "",
+    "posttrain_response": "src/click/formatting.py now computes the correct indent for the continuation lines in HelpFormatter.write_usage."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_op_break_chains__u4pb5xww",
+    "dataset_response": "`click._compat.open_stream` now handles atomic writes for `click.open_file(..., atomic=True)` and `click.File(..., atomic=True)` with two bugs fixed.",
+    "baseline_response": "Atomic file writes fail when the target file does not exist.",
+    "posttrain_response": "The primary change is in `open_stream`: `os.O_CREAT` is restored to the open flags, and `os.stat(filename).st_mode` is masked with `stat.S_IMODE`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_op_change__it0cjsdw",
+    "dataset_response": "The `eta` property of `ProgressBar` now uses `time_per_iteration * (self.length - self.pos)` instead of `time_per_iteration * (self.length + self.pos)`.",
+    "baseline_response": "The `click.progressbar` ETA calculation was incorrectly using `self.length + self.pos` to estimate remaining time; the correct formula should use `self.length - self.pos` to represent remaining work.",
+    "posttrain_response": "`click._termui_impl.ProgressBar.eta` was changed from `self.time_per_iteration * (self.length + self.pos)` to `self.time_per_iteration * (self.length - self.pos)`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_op_change_const__w9r8rc0f",
+    "dataset_response": "`make_default_short_help` had two off-by-one bugs, and the fix uses `words[: i + 1]` to include the terminating word and `len(words) - 1`, correctly identifying the final word.",
+    "baseline_response": "The code now correctly handles the truncation of help text.",
+    "posttrain_response": "`make_default_short_help` now behaves correctly: the fix is `last_index = len(words) - 1` and `return \" \".join(words[: i + 1])` for sentence-ending words."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_op_swap__lnsm5egq",
+    "dataset_response": "The fix swaps the operands to `params or []`.",
+    "baseline_response": "The fix changes the initialization line from `self.params: list[Parameter] = [] or params` to `self.params: list[Parameter] = params or []`.",
+    "posttrain_response": "`Command` now defaults `params` to an empty list instead of `None`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_assign__29of9l0g",
+    "dataset_response": "`Option.value_from_envvar()` restores the `value_depth` variable definition.",
+    "baseline_response": "",
+    "posttrain_response": "`Option.value_from_envvar` now restores `value_depth = (self.nargs != 1) + bool(self.multiple)` before calling `self.type.split_envvar_value(rv)`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_assign__lqs7o67k",
+    "dataset_response": "The fix restores the missing prompt construction in `click.confirm`.",
+    "baseline_response": "",
+    "posttrain_response": "`click.confirm` now builds the prompt using `_build_prompt` with the correct suffix, and the prompt text is shown again."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_assign__p3jfifex",
+    "dataset_response": "The change makes the `else` branch compute `indent = \" \" * (max(self.current_indent, term_len(prefix)) + 4)` before wrapping.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores the `indent = \" \" * (max(self.current_indent, term_len(prefix)) + 4)` assignment in `click`'s `HelpFormatter.write_usage`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_assign__pce4ludm",
+    "dataset_response": "The fix in Group.__init__ restores two instance attributes: self.subcommand_metavar and self._result_callback.",
+    "baseline_response": "",
+    "posttrain_response": "`Group` now restores `self.subcommand_metavar` and `self._result_callback` in `__init__`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_assign__rgrb7elz",
+    "dataset_response": "`BoolParamType.convert` for `type=bool` restores the missing `norm = value.strip().lower()` normalization, eliminating the `UnboundLocalError: local variable 'norm' referenced before assignment`.",
+    "baseline_response": "The fix adds the line `norm = value.strip().lower()` before the checks for boolean keywords in the `click.types.BoolParamType.convert` method.",
+    "posttrain_response": "`click.types.BoolParamType.convert` now restores `norm = value.strip().lower()` before the `if norm in ...` checks."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_assign__z3z1mpqg",
+    "dataset_response": "Restoring the missing assignment `stream_value = getattr(stream, attr, None)` fixed the helper.",
+    "baseline_response": "",
+    "posttrain_response": "`_is_compat_stream_attr` now restores `stream_value = getattr(stream, attr, None)` before the `return` statement."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_cond__jjpd9qup",
+    "dataset_response": "Restoring the final `formatter.section(_(\"Commands\"))` / `formatter.write_dl(rows)` block re-emits the \"Commands\" section, listing each non-hidden subcommand with its short help.",
+    "baseline_response": "The main change is to restore the code that writes the \"Commands\" section in the help output of a `click.Group`.",
+    "posttrain_response": "The fix restores the `if rows:` block that writes the section using `formatter.write_dl(rows)`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_cond__wo2fkbg3",
+    "dataset_response": "The corrected behavior of `Parameter.consume_value` restores the final fallback step (`value = self.get_default(ctx)` with `source = ParameterSource.DEFAULT`).",
+    "baseline_response": "The main change involved restoring the default value fallback logic in the `consume_value` method of the `Parameter` class in the `click` library.",
+    "posttrain_response": "Parameter.consume_value now restores the fallback to self.get_default(ctx)."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_loop__f87og5lh",
+    "dataset_response": "Restoring the loop that writes `lines[1:]` with a leading indent of `first_col + self.current_indent` re-aligns all continuation lines with the first line of the description.",
+    "baseline_response": "The fix restores the loop that writes continuation lines with the correct indentation.",
+    "posttrain_response": "The fix restores that loop."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_loop__t0b6qfai",
+    "dataset_response": "`open_stream` is fixed: atomic opens no longer raise `NameError`.",
+    "baseline_response": "The issue was caused by missing code that generates a temporary filename and opens it for atomic writes.",
+    "posttrain_response": "`NameError: name 'tmp_filename' is not defined` and `NameError: name 'fd' is not defined` are fixed by restoring the missing `while` loop."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_wrapper__4eksoxu8",
+    "dataset_response": "Parameter.type_cast_value now raises BadParameter instead of leaking TypeError: 'NoneType' object is not iterable.",
+    "baseline_response": "",
+    "posttrain_response": "`click` now correctly raises `BadParameter` with the friendly `\"Value must be an iterable.\"` message instead of an unhandled `TypeError` when a parameter that expects multiple values is given a non-iterable value."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_wrapper__uufp0jv9",
+    "dataset_response": "The fix restores the missing value-conversion step in `click.termui.prompt()` by assigning `result = value_proc(value)` before return.",
+    "baseline_response": "`prompt()` no longer handles invalid input and raises a `NameError`.",
+    "posttrain_response": "`click.prompt()` now correctly handles invalid input and retry logic."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.func_pm_remove_wrapper__vr66wfyz",
+    "dataset_response": "Restored the body of the `augment_usage_errors` context manager.",
+    "baseline_response": "The main change is restoring the logic in the `augment_usage_errors` context manager.",
+    "posttrain_response": "`click/core.py`'s `augment_usage_errors` context manager was restored."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.lm_rewrite__3gdu5t5s",
+    "dataset_response": "`Group.to_info_dict()` now adds `chain=self.chain` and, for each sub-command, describes it via `ctx._make_sub_context(command)`.",
+    "baseline_response": "`Group.to_info_dict` includes the `chain` key and describes sub-commands using their own context.",
+    "posttrain_response": "`Group.to_info_dict` now includes the `chain` key and describes sub-commands using their own sub-context."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.lm_rewrite__iejl6xbp",
+    "dataset_response": "The fix is to restore `sorted(self.commands)`.",
+    "baseline_response": "`--help` lists subcommands in definition order instead of alphabetically.",
+    "posttrain_response": "The change restores alphabetical ordering for `--help` and chained group completions."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.lm_rewrite__n7uiagxt",
+    "dataset_response": "`click._textwrap.TextWrapper` now cuts an overlong word at the column boundary instead of searching backward with `break_on_hyphens` + `rfind('-')`.",
+    "baseline_response": "Help text is now wrapped at hyphens instead of the column boundary.",
+    "posttrain_response": "`src/click/_textwrap.py` is restored to the original implementation."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.lm_rewrite__yjd03jna",
+    "dataset_response": "The broken version returned the raw `(file, should_close)` tuple; it now unpacks the tuple and returns just the file object.",
+    "baseline_response": "`click.File` no longer manages closing/flushing of opened files.",
+    "posttrain_response": "The `convert` method was restored to the original implementation."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.lm_rewrite__yubp6guy",
+    "dataset_response": "Fixed option parsing for all option types.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores the full option string in `_short_opts` and `_long_opts`, adds `prefix[0]` to `prefixes` for all options and the full `prefix` for long options, and sets the default action to \"store\"; it also restores the `obj`, `dest`, `action`, `nargs`, `const`, and `takes_value` attributes."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__1xbceixd",
+    "dataset_response": "`LazyFile` is fixed and `_expand_args` now returns real expansions instead of `[]`.",
+    "baseline_response": "",
+    "posttrain_response": "`click.utils.LazyFile` now correctly initializes `self._f` for `filename == \"-\"`, and `_expand_args` has the correct signature with `glob: bool = True` and the body is restored."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__4q51wh7r",
+    "dataset_response": "ProgressBar.eta now uses self.length - self.pos; Editor.get_editor precedence is explicit editor argument → VISUAL/EDITOR env vars → notepad on Windows → system editor lookup → vi.",
+    "baseline_response": "The fix involved reordering the logic in `get_editor()` to first check the explicitly provided `editor` argument and changing the calculation in the `eta` property to use `self.length - self.pos`.",
+    "posttrain_response": "`click._termui_impl.ProgressBar.eta` now computes the correct remaining time by subtracting `self.pos` from `self.length`, and `click.Editor.get_editor()` respects the `editor` argument first, then `VISUAL`/`EDITOR` environment variables, then fallbacks."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__4vf0iyf9",
+    "dataset_response": "In `write_dl`, the removed loop indenting each remaining wrapped line by `first_col + current_indent` was restored, and in `write_usage`, changing the continuation indent for a too-long command name back to `+ 4` restores correct alignment.",
+    "baseline_response": "",
+    "posttrain_response": "HelpFormatter.write_dl and HelpFormatter.write_usage now correctly align multi-line option help texts and long-command-name usage lines."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__7wozsy9m",
+    "dataset_response": "The fix restores two pieces of functionality: `Argument.add_to_parser` re-wires `@click.argument(...)` into the parser, and `Context.find_object` also no longer returns early with `return None`.",
+    "baseline_response": "After a recent change, `@click.argument(...)` no longer seems to be wired into the parser at all, and `Context.find_object` always comes back empty.",
+    "posttrain_response": "The fix restores `Argument.add_to_parser` to call `parser.add_argument(dest=self.name, nargs=self.nargs, obj=self)` and fixes `Context.find_object` to walk the parent chain and return the innermost matching object."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__aqglvu0q",
+    "dataset_response": "`click.Context` has the public API methods restored by the fix.",
+    "baseline_response": "Context.with_resource, Context.forward, and Context.set_parameter_source are gone.",
+    "posttrain_response": "`src/click/core.py` now has `with_resource`, `forward`, `set_parameter_source`, the `lookup_default` overload, and `value_depth` restored."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__ftf5c573",
+    "dataset_response": "`src/click/shell_completion.py` now restores the correct structure in `_resolve_context`: the docstring is at the top, `ctx_args[\"resilient_parsing\"] = True` runs before context creation, the early `return ctx` is removed, and the final `return ctx` is restored after the `with cli.make_context(...)` block; the fix also reverts `_is_incomplete_option` to `index + 1 > param.nargs` from `index - 1 > param.nargs`.",
+    "baseline_response": "The issue was caused by a missing `return ctx` statement.",
+    "posttrain_response": "The fix moves the docstring to the top, removes the premature return, and adds the final `return ctx` at the end."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__m32vzx68",
+    "dataset_response": "The fix restores three pieces of `click.Group` behavior.",
+    "baseline_response": "",
+    "posttrain_response": "`Group` now correctly initializes `self.subcommand_metavar` and `self._result_callback`, and `list_commands` returns sorted subcommand names."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__rm4l4zxi",
+    "dataset_response": "Restored two accidentally-removed blocks in `src/click/termui.py`, fixing `prompt()` and `confirm()`.",
+    "baseline_response": "After the latest change to `src/click/termui.py`, both `click.prompt()` and `click.confirm()` are broken.",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__rz9stw3g",
+    "dataset_response": "`Command.__init__` changed the parameter initialization from `self.params = [] or params` to `self.params = [] if params is None else params`.",
+    "baseline_response": "",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__s1azusky",
+    "dataset_response": "The fix restores two missing pieces: `Parameter.consume_value` now adds the final fallback, and `Group.format_commands` now writes the built `rows`.",
+    "baseline_response": "",
+    "posttrain_response": "`src/click/core.py` now correctly restores the missing `Commands` section in `Group.format_commands` and the missing `ParameterSource.DEFAULT` fallback in `Parameter.consume_value`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__te4024v5",
+    "dataset_response": "`open_stream()`'s temporary-file creation loop is restored.",
+    "baseline_response": "The main change was to restore the atomic write logic in the open_stream function of the click library.",
+    "posttrain_response": "`click`'s `open_stream` now restores the loop that creates a temporary file with a random name in the same directory as the target file, opens it with `os.open`, and handles `EEXIST`/`EACCES` collisions on Windows."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_file__u7fov9wx",
+    "dataset_response": "`Parameter.type_cast_value`'s `check_iter` helper is restored first, and the `augment_usage_errors` context manager is also restored.",
+    "baseline_response": "",
+    "posttrain_response": "`augment_usage_errors` is restored to attach `ctx`/`param` information to `BadParameter`/`UsageError` exceptions, and `check_iter` is restored to raise `BadParameter` for non-iterable values passed to `multiple=True`/`nargs=-1`/`nargs>1` parameters."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__0gvpdylg",
+    "dataset_response": "In `click`, `HelpFormatter.write_text` now indents the first line correctly.",
+    "baseline_response": "",
+    "posttrain_response": "`src/click/_textwrap.py` and `src/click/formatting.py` are fixed."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__1avih5f4",
+    "dataset_response": "Progress bar rendering is fixed: in `ProgressBar.render_progress`, padding after the progress line now uses string repetition, and `columns` now subtracts `clutter_length`; usage help wrapping is corrected in `HelpFormatter.write_usage`: the continuation indent is now `+ 4`.",
+    "baseline_response": "",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__3fhclllz",
+    "dataset_response": "The fix restores the accidentally removed `Context` API methods and the help-formatter indentation.",
+    "baseline_response": "",
+    "posttrain_response": "`src/click/core.py` restored `Context.with_resource`, `Context.forward`, `Context.set_parameter_source`, and the `lookup_default` overloads, and `src/click/formatting.py` restored the `indent` line in `HelpFormatter.write_usage`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__4sltgq4q",
+    "dataset_response": "Fixed two option-parsing regressions.",
+    "baseline_response": "Options can no longer be parsed — every command with options is broken.",
+    "posttrain_response": "The fix restores the correct behavior in `_Option.__init__` and `Command.__init__`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__aurbgk9y",
+    "dataset_response": "open_stream now fixes atomic writes.",
+    "baseline_response": "",
+    "posttrain_response": "click.open_file(..., atomic=True) now creates the file if it doesn't exist."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__b24lcbsl",
+    "dataset_response": "String boolean values stopped working; restoring the normalization line makes them case-insensitive and whitespace-tolerant; `--help` subcommand ordering regressed; restoring `return sorted(self.commands)` restores alphabetical output.",
+    "baseline_response": "",
+    "posttrain_response": "`click/core.py`'s `Group.list_commands` now returns `sorted(self.commands)` instead of `list(self.commands)`, and `click/types.py`'s `BoolParamType.convert` now includes `norm = value.strip().lower()` before truthy/falsy checks."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__en86f8gz",
+    "dataset_response": "Parameter.consume_value now re-includes the last fallback to self.get_default(ctx) after command line, environment variable, default_map, and default, and _expand_args now has setup after the docstring and the trailing return out restored.",
+    "baseline_response": "",
+    "posttrain_response": "`consume_value` now restores the three-step lookup: `COMMANDLINE` → `ENVIRONMENT` → `DEFAULT_MAP` → `DEFAULT`, and `_expand_args` restores the `glob`, `expanduser`, `expandvars` loop and the `return out` statement."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__h22ounkn",
+    "dataset_response": "I reverted both regressions in HelpFormatter.write_dl and ProgressBar.render_progress to their correct forms.",
+    "baseline_response": "",
+    "posttrain_response": "`click`'s `ProgressBar` and `HelpFormatter` rendering regressions are fixed."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__hff4ssox",
+    "dataset_response": "The fix addresses two related regressions in Click's help rendering: `Group.format_commands` now opens `formatter.section(_(\"Commands\"))` and calls `formatter.write_dl(rows)`; `make_default_short_help` now returns `words[: i + 1]` and the `last_index` bound is corrected to `len(words) - 1`.",
+    "baseline_response": "",
+    "posttrain_response": "`make_default_short_help` now returns the full sentence, and the `Commands` section is restored in `Group.format_commands`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__kzqt58cd",
+    "dataset_response": "Restoring the lookup in `_is_compat_stream_attr` makes it return the intended boolean again.",
+    "baseline_response": "",
+    "posttrain_response": "`NameError: name 'stream_value' is not defined` is fixed by restoring `stream_value = getattr(stream, attr, None)` and `Value must be an iterable.` is restored by re-implementing `check_iter`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__ojsfykoh",
+    "dataset_response": "Restoring the `Argument.add_to_parser` override re-registers the argument via `parser.add_argument(dest=self.name, nargs=self.nargs, obj=self)`.",
+    "baseline_response": "I've successfully resolved the issue described in the PR.",
+    "posttrain_response": "`Argument.add_to_parser` is restored to call `_OptionParser.add_argument(dest=self.name, nargs=self.nargs, obj=self)`."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__oqvow6fi",
+    "dataset_response": "`augment_usage_errors` restores the `@contextmanager` body and now yields instead of returning `None`.",
+    "baseline_response": "",
+    "posttrain_response": "`augment_usage_errors` is now a working context manager that attaches `ctx` to `BadParameter` exceptions and `param` to `BadParameter.param`, and the missing `tmp_filename` loop and `os.open` in `click._compat.open_stream` restores atomic writes, so `click.open_file(..., atomic=True)` writes to the target file."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__p9qxdtjz",
+    "dataset_response": "The fix restores two pieces of functionality that had been removed from the `Group` and `File` code paths: `Group.__init__` again assigns `self.subcommand_metavar` and `self._result_callback`, and `convert` is restored instead of the broken stub.",
+    "baseline_response": "",
+    "posttrain_response": "`Group` now sets `self.subcommand_metavar` and `self._result_callback`, and `File` restores the full `convert` method."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__qjppcf9k",
+    "dataset_response": "click.prompt() and click.edit() are fixed with minimal changes to two non-test source files.",
+    "baseline_response": "I've successfully resolved both issues described in the PR.",
+    "posttrain_response": "`click.prompt()` now returns `value_proc(value)` and handles `UsageError` with the correct error messages, `click.edit()` honors `VISUAL`/`EDITOR` and the `editor=` argument, and `Editor.get_editor()` precedence is restored."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__rlqi6ekd",
+    "dataset_response": "`Option.value_from_envvar` and `LazyFile.__init__` are fixed.",
+    "baseline_response": "",
+    "posttrain_response": "`value_depth` is restored in `Option.value_from_envvar`, and `LazyFile` is fixed."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__wffrdbmi",
+    "dataset_response": "Fixed both regressions in `_resolve_context` and `Context.find_object`.",
+    "baseline_response": "I've successfully resolved the issues described in the PR by fixing the shell completion bug and the make_pass_decorator regression.",
+    "posttrain_response": "The fix moves the `return None` to the end of the loop, restores the correct order and adds the missing `return ctx` at the end, and `click.make_pass_decorator` now correctly passes the object down to subcommands."
+  },
+
+  {
+    "task_name": "pallets__click.fde47b4b.combine_module__zb0fj7e2",
+    "dataset_response": "Both regressions are fixed with minimal changes: `src/click/_termui_impl.py` now computes `ProgressBar.eta` with `length - pos`; `src/click/termui.py` restores the `_build_prompt(...)` call.",
+    "baseline_response": "",
+    "posttrain_response": "The progress bar's `eta` property now returns `self.time_per_iteration * (self.length - self.pos)`, and `confirm()` now calls `_build_prompt()` again."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_class_rm_base__j20q9c6o",
+    "dataset_response": "The one-line change restores `class MethodView(View):` instead of `class MethodView():`, re-establishing the inheritance chain.",
+    "baseline_response": "The `MethodView` class was modified to subclass `View` by changing the definition to `class MethodView(View):`.",
+    "posttrain_response": "`MethodView` now subclasses `View`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_class_rm_base__kqvdi3ol",
+    "dataset_response": "Restored the inheritance by declaring class Blueprint(Scaffold):.",
+    "baseline_response": "flask.Blueprint can no longer be created with any of the keyword arguments it used to support.",
+    "posttrain_response": "`flask.Blueprint` was changed from `class Blueprint()` to `class Blueprint(Scaffold)`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_class_rm_funcs__e0i34l9y",
+    "dataset_response": "`MethodView.__init_subclass__` restoration makes `MethodView` subclasses automatically derive their `methods` class attribute again.",
+    "baseline_response": "MethodView subclasses no longer register their HTTP methods automatically.",
+    "posttrain_response": "`src/flask/views.py` now restores `MethodView.__init_subclass__`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_class_rm_funcs__gwqed80q",
+    "dataset_response": "The fix restores the missing `loads()` method on `TaggedJSONSerializer`.",
+    "baseline_response": "Added the `loads` method to the `TaggedJSONSerializer` class.",
+    "posttrain_response": "`flask.json.tag.TaggedJSONSerializer` now has a `loads` method that wraps `json.loads` and passes the result through `_untag_scan`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_class_rm_funcs__lgjnxibg",
+    "dataset_response": "`DispatchingJinjaLoader` now implements `list_templates`, restoring listing support for a Flask app.",
+    "baseline_response": "The list_templates() method was removed from the DispatchingJinjaLoader class.",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_class_rm_funcs__lskanhju",
+    "dataset_response": "`flask.sansio.blueprints.Blueprint` was restored to accept `name` and `import_name`.",
+    "baseline_response": "Blueprint can no longer be constructed with a name and import name.",
+    "posttrain_response": "`flask.Blueprint` now accepts the documented signature again, the `TypeError` is fixed, the missing decorators are restored, and the app-wide helpers are available."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_ctrl_invert_if__0spyww33",
+    "dataset_response": "The implementation change restores the correct branch order in _validate_key.",
+    "baseline_response": "",
+    "posttrain_response": "`flask run` now behaves correctly."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_ctrl_invert_if__z1ooldk3",
+    "dataset_response": "`explain_template_loading_attempts` now produces correct `EXPLAIN_TEMPLATE_LOADING` output.",
+    "baseline_response": "",
+    "posttrain_response": "The `src_info` branch in `explain_template_loading_attempts` was inverted, and the fix swaps the branches so `EXPLAIN_TEMPLATE_LOADING` now reports the correct loader match results and blueprints by name/import name."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_ctrl_shuffle__271yt1v7",
+    "dataset_response": "The corrected structure restores the docstring to the top, assigns `ctx = request_ctx._get_current_object()` before use, runs the per-request `_after_request_functions` loop first, then the blueprint/app `after_request_funcs` loop, then the session save.",
+    "baseline_response": "The fix involved restoring the correct order of operations in the `process_response` method.",
+    "posttrain_response": "Flask.process_response now restores the correct order of execution and docstring."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_assign__3cdr8tfx",
+    "dataset_response": "ConfigAttribute.__get__ now reads rv = obj.config[self.__name__] before the get_converter check.",
+    "baseline_response": "I've successfully resolved the issue described in the PR.",
+    "posttrain_response": "`ConfigAttribute.__get__` now reads `obj.config[self.__name__]` before `rv` is referenced, so `UnboundLocalError` is resolved."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_assign__bp3kwxuo",
+    "dataset_response": "`Flask` gets `_got_first_request` initialized to `False` in `App.__init__`.",
+    "baseline_response": "",
+    "posttrain_response": "`AttributeError: 'Flask' object has no attribute '_got_first_request'` is resolved by initializing `self._got_first_request = False` in `Flask.__init__`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_assign__jod6boto",
+    "dataset_response": "Flask.process_response now restores the actual invocation that had been skipped.",
+    "baseline_response": "The fix restores the correct invocation of after_request handlers in Flask's request processing pipeline by removing the erroneous pass statements and adding the necessary function calls.",
+    "posttrain_response": "The fix restores the calls: `ctx._after_request_functions` and `self.after_request_funcs` are iterated, and each function is invoked via `self.ensure_sync(func)(response)`, preserving the reverse registration order."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__0yfb02lb",
+    "dataset_response": "FlaskGroup.get_command: the guard was restored.",
+    "baseline_response": "Flask's CLI built-in commands stopped working after a recent change.",
+    "posttrain_response": "FlaskGroup.get_command now returns the built-in command early."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__1cgw73fx",
+    "dataset_response": "`prepare_import` in `flask/cli.py` strips a trailing `__init__.py`/`__init__` and restores the documented `sys.path` side effect.",
+    "baseline_response": "The main change was to restore the functionality of the `prepare_import` function in Flask's CLI module.",
+    "posttrain_response": "`prepare_import` now correctly resolves package `__init__` files and adds the parent directory to `sys.path`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__2hoqu5ui",
+    "dataset_response": "`Flask.create_url_adapter` now builds the URL adapter from the actual request environment via `url_map.bind_to_environ(...)` instead of the outside-a-request branch.",
+    "baseline_response": "",
+    "posttrain_response": "flask/app.py now correctly implements create_url_adapter for a request."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__7aod852y",
+    "dataset_response": "send_file now respects SEND_FILE_MAX_AGE_DEFAULT.",
+    "baseline_response": "`send_file` no longer respects `SEND_FILE_MAX_AGE_DEFAULT`.",
+    "posttrain_response": "`send_file` and `send_static_file` now respect `SEND_FILE_MAX_AGE_DEFAULT` and overridden `get_send_file_max_age` methods."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__g426zwav",
+    "dataset_response": "Fix `Request.on_json_loading_failed` to restore the debug-mode short-circuit.",
+    "baseline_response": "The fix restores the debug-mode check in the `on_json_loading_failed` method.",
+    "posttrain_response": "`Request.on_json_loading_failed` now restores the debug-mode check."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__m63dk01x",
+    "dataset_response": "I fixed the `flask.wrappers.Request.endpoint` property by restoring the lookup from the matched rule.",
+    "baseline_response": "The main change was restoring the logic that sets request.endpoint to the endpoint of the matched URL rule.",
+    "posttrain_response": "The fix restores the correct behavior: `Request.endpoint` returns `self.url_rule.endpoint` if `self.url_rule` is not `None`, otherwise `None`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__s5ap8tam",
+    "dataset_response": "The fix is complete: it restores two guards—return `RoutingException`s unchanged, and return the original `HTTPException` when no handler is found.",
+    "baseline_response": "The `handle_http_exception` method now correctly handles RoutingExceptions and cases where no error handler is registered.",
+    "posttrain_response": "`handle_http_exception` now restores the two missing checks: `isinstance(e, RoutingException)` and `handler is None`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_cond__wdn2v0ov",
+    "dataset_response": "The fix for `Flask.test_client()` adds a fallback when `test_client_class` is `None`, and the method now lazily imports and uses the default `FlaskClient` from `flask.testing`.",
+    "baseline_response": "",
+    "posttrain_response": "Flask.test_client() now handles the None case for self.test_client_class."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.func_pm_remove_wrapper__m4k8nd6p",
+    "dataset_response": "`FlaskGroup` overrides `get_help`, so the group's help output is preceded by an attempt to load the app.",
+    "baseline_response": "When the app can't be loaded, `flask --help` no longer shows the error.",
+    "posttrain_response": "`flask --help` now prints the usage on stdout and the app load error on stderr."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__2htab4qe",
+    "dataset_response": "The fix restores the intended logic in the Request class: endpoint now returns self.url_rule.endpoint when a url_rule matched and None otherwise, while blueprint derives from self.endpoint and returns the blueprint portion of a dotted endpoint name or None.",
+    "baseline_response": "The main change was restoring the logic for `request.endpoint` and `request.blueprint` properties in the Flask request wrapper.",
+    "posttrain_response": "`flask.Request` now correctly implements `endpoint` and `blueprint`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__7wpp2dfs",
+    "dataset_response": "Flask.create_url_adapter regains its request-aware branch, and Flask.handle_http_exception restores the RoutingException short-circuit and the handler is None fallback.",
+    "baseline_response": "Flask no longer builds a URL adapter from the request, and error handlers are skipped.",
+    "posttrain_response": "`flask/app.py` now correctly restores the request-handling branch in `create_url_adapter` and the `RoutingException`/`None` handling in `handle_http_exception`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__bptughmw",
+    "dataset_response": "`prepare_import` now restores importability.",
+    "baseline_response": "`prepare_import` no longer adds the import's parent directory to `sys.path`.",
+    "posttrain_response": "`prepare_import` now adds the parent directory of the given import path to `sys.path` again, and the `get_command` fix in `FlaskGroup.get_command` returns built-in/plugin commands immediately."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__tr3fznrw",
+    "dataset_response": "`src/flask/helpers.py` restores two removed pieces of behavior.",
+    "baseline_response": "The fix reintroduced the guard clause that returns the `default` parameter when the environment variable is not set, preventing the `AttributeError`.",
+    "posttrain_response": "`get_load_dotenv` now returns the `default` parameter when `FLASK_SKIP_DOTENV` is unset, and the `send_file`/`send_from_directory` `max_age` default is restored in `_prepare_send_file_kwargs`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__uzwazm76",
+    "dataset_response": "`FlaskGroup.list_commands` restores the call to `info.load_app().cli.list_commands(ctx)` and merges those commands, and `_validate_key` has its `if value is not None:` / `else:` branches corrected.",
+    "baseline_response": "Flask --help no longer echoes app loading errors and --cert/--key validation is inverted.",
+    "posttrain_response": "The `--cert`/`--key` validation is fixed."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__w4yw209d",
+    "dataset_response": "Flask.test_client() restores the default fallback and app.cli.name.",
+    "baseline_response": "The PR addresses this by ensuring that if `test_client_class` is `None`, it falls back to using `FlaskClient`, and also sets the `cli.name` attribute to the application's name.",
+    "posttrain_response": "`Flask.test_client()` now falls back to `FlaskClient` when `test_client_class` is `None`, and `app.cli.name` is set to the application name."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_file__zr33a2ar",
+    "dataset_response": "The implementation change restores `flask.sansio.blueprints.Blueprint`: `Blueprint(Scaffold)` inheritance; the `__init__`; and the missing `app_template_filter` decorator, `add_app_template_test`, and app-wide `after_app_request` hook.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores `Blueprint(Scaffold)` with its `__init__` method, and the missing `app_template_filter`, `add_app_template_test`, and `after_app_request` decorators are re-added."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__13gqism9",
+    "dataset_response": "Restored `TaggedJSONSerializer.loads`.",
+    "baseline_response": "TaggedJSONSerializer.loads has disappeared.",
+    "posttrain_response": "Restoring `loads` via `self._untag_scan(loads(value))` reestablishes the full round-trip cycle."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__392d9sbz",
+    "dataset_response": "The implementation change re-added `self._got_first_request = False` in `App.__init__`.",
+    "baseline_response": "",
+    "posttrain_response": "`AttributeError: 'Flask' object has no attribute '_got_first_request'` is fixed by restoring `self._got_first_request = False` and `Blueprint(Scaffold)`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__6aju9wtn",
+    "dataset_response": "Both regressions are fixed with minimal changes: restoring `class MethodView(View)` and restoring the `if self.url_rule is not None: return self.url_rule.endpoint` logic.",
+    "baseline_response": "By restoring the inheritance from `View`, the `as_view` method is reintroduced, resolving the issue.",
+    "posttrain_response": "`MethodView` is now a subclass of `View` again."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__9ffci059",
+    "dataset_response": "`ConfigAttribute.__get__` now reads the raw value through `rv = obj.config[self.__name__]` and then optionally applies the converter.",
+    "baseline_response": "The main change was to the `__get__` method of the `ConfigAttribute` class.",
+    "posttrain_response": "`ConfigAttribute.__get__` now reads the value from `obj.config[self.__name__]` before the converter is applied."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__cnzlgvop",
+    "dataset_response": "I restored `endpoint = self.endpoint` and the `MethodView.__init_subclass__` hook, so `Request.blueprint` now returns the blueprint name or `None` and `MethodView` subclasses defining only `get`/`post`/etc. have their `methods` set automatically and are reachable.",
+    "baseline_response": "",
+    "posttrain_response": "`request.blueprint` now returns the correct blueprint name or `None`, and `MethodView` subclasses correctly auto-detect their allowed HTTP methods."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__kag5s91f",
+    "dataset_response": "The fix restores `Blueprint` by re-adding the lost `__init__` as `Blueprint.__init__`.",
+    "baseline_response": "Creating a Blueprint fails with a TypeError.",
+    "posttrain_response": "`TypeError: Scaffold.__init__() takes 2 positional arguments but 3 were given` is fixed by restoring `Blueprint.__init__`."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__lg7rxq4p",
+    "dataset_response": "`get_load_dotenv()` no longer crashes when `FLASK_SKIP_DOTENV` is unset, and `FlaskGroup.list_commands()` is also restored to load the app and merge its `cli.list_commands()` into the result.",
+    "baseline_response": "",
+    "posttrain_response": "`FLASK_SKIP_DOTENV` is now handled correctly in `flask.helpers.get_load_dotenv()`, and the CLI command listing in `flask.cli.FlaskGroup.list_commands()` is restored."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__m806c745",
+    "dataset_response": "`Blueprint.register` is the main change, plus `Flask.__init__`.",
+    "baseline_response": null,
+    "posttrain_response": "`Blueprint.register` is restored to the original implementation, and `Flask.cli.name = self.name` is restored."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__mdfxn0d6",
+    "dataset_response": "I restored the early `if rv is not None: return rv` guard in `flask.cli.FlaskGroup.get_command` and restored `list_templates` in `flask.templating.DispatchingJinjaLoader`.",
+    "baseline_response": "",
+    "posttrain_response": "`FlaskGroup.get_command` now returns the built-in command early, and `DispatchingJinjaLoader.list_templates` is restored to iterate over the app and all blueprints."
+  },
+
+  {
+    "task_name": "pallets__flask.bc098406.combine_module__tiriv220",
+    "dataset_response": "The fix in `_validate_key`, the `--key` option callback, restores the correct branch logic.",
+    "baseline_response": "I've successfully resolved the issue described in the PR description.",
+    "posttrain_response": "The fix swaps the branches in the `_validate_key` function in `flask.cli` so that `--key` is required when `--cert` is a file, and `--cert` is required when `--key` is provided."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_rm_base__uxmwitby",
+    "dataset_response": "Restoring the inheritance makes `FileSystemBytecodeCache` a proper `BytecodeCache` again.",
+    "baseline_response": "The FileSystemBytecodeCache class was no longer inheriting from BytecodeCache.",
+    "posttrain_response": "Restoring the inheritance makes `FileSystemBytecodeCache` a proper `BytecodeCache` again."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_rm_funcs__05ie07aw",
+    "dataset_response": "The fix restores `look()` and `skip()` on `jinja2.lexer.TokenStream`.",
+    "baseline_response": "",
+    "posttrain_response": "`look()` and `skip()` have been restored to `TokenStream`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_rm_funcs__240jtcqa",
+    "dataset_response": "`__getstate__` was restored.",
+    "baseline_response": "",
+    "posttrain_response": "`LRUCache` in `jinja2.utils` now implements `__getstate__` and `__setstate__` again, restoring pickling and `clear()`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_rm_funcs__2n2tfjw7",
+    "dataset_response": "`RootVisitor` has had its two missing visitor methods restored.",
+    "baseline_response": "修复了Jinja2模板引擎中`{% with %}`和`{% call %}`块在符号查找时抛出`NotImplementedError`的问题。",
+    "posttrain_response": "`NotImplementedError: Cannot find symbols for 'With'` and `NotImplementedError: Cannot find symbols for 'CallBlock'` are fixed by restoring `visit_CallBlock` and `visit_With` in `RootVisitor`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_rm_funcs__8x40ymw6",
+    "dataset_response": "Restoring the missing `Macro.__call__` method makes macros callable again.",
+    "baseline_response": "Calling a macro from a template now blows up with a TypeError: 'Macro' object is not callable.",
+    "posttrain_response": "`Macro` now has a `__call__` method, restoring the only way to invoke a macro."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_rm_funcs__hleuk3rc",
+    "dataset_response": "The main change restores `Template.render_async` and `Template._get_default_module`.",
+    "baseline_response": "The main change involves restoring the `render_async`.",
+    "posttrain_response": "The fix restores `Template.render_async` and `Template._get_default_module`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_class_shuffle_funcs__m4q6otij",
+    "dataset_response": "Fix: restored the correct ordering by removing the orphaned `@typing.overload` stubs and placing both overloads directly above the real `compile()` implementation.",
+    "baseline_response": "The fix involved restoring the correct structure by placing the two `@typing.overload` stubs immediately before the `@internalcode` implementation of `compile`.",
+    "posttrain_response": "The fix restores the correct structure: the two `@typing.overload` `compile` stubs are now immediately followed by the real `@internalcode` `compile` implementation, and the third orphaned `@typing.overload` is removed."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__2o9tesh6",
+    "dataset_response": "The `async_variant` decorator now swaps the two lookups: the `_PassArg.environment` branch reads `args[0].is_async`, and the other branch reads `args[0].environment.is_async`.",
+    "baseline_response": "The fix is to swap the attribute lookups in the `is_async` function within the `async_variant` decorator.",
+    "posttrain_response": "`jinja2` now correctly inverts the `is_async` lookup in `async_utils.async_variant`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__3ywsv8is",
+    "dataset_response": "The corrected logic assigns the call's result to a temporary `_trans` variable and uses a `_trans` name reference as the plural expression.",
+    "baseline_response": "Plural expression in a `{% trans %}` block gets evaluated more than once when it's a function call.",
+    "posttrain_response": "`src/jinja2/ext.py` now restores the correct branch."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__as43fkkc",
+    "dataset_response": "The corrected logic in the Jinja2 template parser's `parse_tuple` method sets `is_tuple = True` when a comma is found, instead of the regression's `if self.stream.current.type == \"comma\": break`, and only `break`s when the current token is not a comma.",
+    "baseline_response": "",
+    "posttrain_response": "`jinja2.Parser.parse_tuple` was fixed: the `is_tuple` flag was inverted."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__cw8t0qvh",
+    "dataset_response": "The fix is in `RootVisitor.visit_For`: the `\"test\"` branch now visits the loop target (as a parameter) and the filter expression, producing the proper symbol frame for `analyze_node(node, for_branch=\"test\")`, while unknown branch names still raise.",
+    "baseline_response": "`{% for %}` loops with an inline filter raise `RuntimeError: Unknown for branch`.",
+    "posttrain_response": "`RootVisitor.visit_For` now correctly visits the `for` loop's target and test when `for_branch == \"test\"`, instead of raising `RuntimeError: Unknown for branch`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__fxbqvx2d",
+    "dataset_response": "The corrected behavior restores the branch order in `parse_subscribed`.",
+    "baseline_response": "",
+    "posttrain_response": "`jinja2` now correctly parses subscript expressions in `Parser.parse_subscribed`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__sv3isnr8",
+    "dataset_response": "`Parser._fail_ut_eof` now always emits the accurate `TemplateSyntaxError` message for unknown tags and unexpected end-of-template.",
+    "baseline_response": "The main change was modifying the error message logic in the Jinja2 parser to always list the expected tags when an unknown tag or unexpected end of template is encountered, instead of using the misleading \"nesting mistake\" wording.",
+    "posttrain_response": "`jinja2.parser.Parser._fail_ut_eof` now always appends `\"Jinja was looking for the following tags: {currently_looking}.\"` when `currently_looking` is not `None`, removing the conditional that used the misleading \"nesting mistake\" wording."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__wr7ayiv5",
+    "dataset_response": "The change makes the branch joining lines with `newline + indention` run when `blank` is truthy and the branch preserving empty lines run when `blank` is falsy.",
+    "baseline_response": "The `indent` filter's `blank` parameter now behaves as documented.",
+    "posttrain_response": "`blank` in `do_indent` is fixed."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_ctrl_shuffle__5amhgj3r",
+    "dataset_response": "TemplateStream.dump() now restores the method's correct structure.",
+    "baseline_response": "I've successfully resolved the issue described in the PR.",
+    "posttrain_response": "`stream.dump()` now correctly writes the stream to a file or file-like object without raising `UnboundLocalError`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_break_chains__b0n15fgg",
+    "dataset_response": "`fake_traceback` restores the correct number of leading newlines in the synthetic code object used to re-raise template exceptions.",
+    "baseline_response": "The main change was in the `fake_traceback` function: the fix involved restoring the correct logic to use \"\\n\" * (lineno - 1) when building the synthetic code.",
+    "posttrain_response": "`fake_traceback` now builds the synthetic code object with the correct number of leading newlines."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_break_chains__baybx72m",
+    "dataset_response": "The fix changes the scaling factor to `10**precision` in the `do_round` filter for the `ceil` and `floor` methods.",
+    "baseline_response": "The main change was to correct the calculation in the `ceil` and `floor` rounding methods of the `round` filter.",
+    "posttrain_response": "`do_round` now uses `10**precision` instead of `precision` in the `ceil`/`floor` branch."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_change__3xi8g8tw",
+    "dataset_response": "Changing `-` to `+` fixes the concatenation and restores the correct behavior.",
+    "baseline_response": "The main change made in the code was replacing the `-` operator with the `+` operator in the string concatenation within the `fake_traceback` function.",
+    "posttrain_response": "`fake_traceback` now uses `+` instead of `-` for string concatenation in the `compile` call."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_change__fcplyrsb",
+    "dataset_response": "`do_filesizeformat` now provides the corrected behavior for the `filesizeformat` filter.",
+    "baseline_response": "The `filesizeformat` filter produces `0.0 <unit>` instead of the actual size.",
+    "posttrain_response": "The fix restores the correct formula `base * bytes / unit` and the correct exponent `i + 1`, and `filesizeformat` now produces the correct output for values that use a prefix."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_change__hqr3l4n0",
+    "dataset_response": "Restore the set-difference operator `-` in `Template._get_default_module`.",
+    "baseline_response": "",
+    "posttrain_response": "`TypeError: unsupported operand type(s) for +: 'set' and 'dict_keys'` is fixed by reverting `ctx.globals_keys + self.globals.keys()` to `ctx.globals_keys - self.globals.keys()` in `Template._get_default_module`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_change__jyzqv251",
+    "dataset_response": "`src/jinja2/lexer.py`'s `Lexer.tokeniter` method now computes `l_pos` with `+ 1` instead of `- 1`.",
+    "baseline_response": "The `l_pos` offset should point at the character right after the last newline, not one before it.",
+    "posttrain_response": "lstrip_blocks/trim_blocks whitespace stripping is fixed by changing l_pos = text.rfind(\"\\n\") - 1 back to l_pos = text.rfind(\"\\n\") + 1."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_change__rhhnm5ke",
+    "dataset_response": "The slice filter was using true division (`/`) and now uses floor division (`//`).",
+    "baseline_response": "The main change was correcting the integer division and modulo operations in the `slice` filter implementation.",
+    "posttrain_response": "`sync_do_slice` now uses integer division (`//`) and modulo (`%`) instead of true division (`/`) and multiplication (`*`)."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_change__tyq82c5y",
+    "dataset_response": "Restored the subtraction in `CodeGenerator.macro_body`.",
+    "baseline_response": "",
+    "posttrain_response": "`CodeGenerator.macro_body` and `CodeGenerator.macro_def` reverted the wrong `+` to `-` for `node.defaults[explicit_caller - len(node.args)]` and `node.defaults[idx - len(node.args)]`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_swap__3oll3ijx",
+    "dataset_response": "`MemcachedBytecodeCache` had `dump_bytecode` building `bucket.key + self.prefix`; changing it to `self.prefix + bucket.key` now matches `load_bytecode`.",
+    "baseline_response": "I've successfully resolved the issue described in the PR.",
+    "posttrain_response": "`MemcachedBytecodeCache` now uses `self.prefix + bucket.key` instead of `bucket.key + self.prefix` in `dump_bytecode`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_op_swap__cj22z29c",
+    "dataset_response": "In `compile_rules` for line comments, restoring anchor-first ordering puts `(?:^|(?<=\\S))[^\\S\\r\\n]*` before the escaped comment prefix.",
+    "baseline_response": "",
+    "posttrain_response": "`src/jinja2/lexer.py` in `compile_rules` had the line comment prefix regex reversed, and the correct order places the `^`/`(?<=\\S)` anchor before the prefix."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_assign__53q0kh8e",
+    "dataset_response": "The fix restores the missing logic: in the synchronous make_module path with no body_stream, the body is rendered via list(template.root_render_func(context)) and stored on self._body_stream.",
+    "baseline_response": "The main change was restoring the _body_stream initialization in the TemplateModule class.",
+    "posttrain_response": "`TemplateModule.__init__` now computes `body_stream` again: the restored `body_stream = list(template.root_render_func(context))` populates the body stream."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_assign__ggtzeils",
+    "dataset_response": "`TemplateExpression.__call__` now assigns `rv = None` when `undefined_to_none=True` and the evaluated expression yields an `Undefined` value, instead of leaving it unchanged.",
+    "baseline_response": "The fix involved changing the `pass` statement to `rv = None` in the relevant condition, ensuring that undefined variables now return `None` as expected.",
+    "posttrain_response": "Replacing `pass` with `rv = None` makes `TemplateExpression.__call__` return `None` for undefined variables when `undefined_to_none=True` is the default."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_assign__l7s0slql",
+    "dataset_response": "I restored `target = self.parse_assign_target()` and `node.body = self.parse_statements((\"name:endwith\",), drop_needle=True)` in `Parser.parse_with`.",
+    "baseline_response": "The main change was restoring the missing assignment of `target` in the `parse_with` method of the Jinja2 parser.",
+    "posttrain_response": "Parser.parse_with now parses the assignment target with parse_assign_target() and sets its context to \"param\" before appending it to the list of targets, restoring the missing target = self.parse_assign_target() line."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_assign__waajcx55",
+    "dataset_response": "The fix restores the missing variable assignments in Environment.compile_templates().",
+    "baseline_response": "",
+    "posttrain_response": "`Environment.compile_templates()` now correctly restores the missing assignments for `source`, `filename`, and the file mode attribute for zip entries."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_cond__0wzyof52",
+    "dataset_response": "The fix wraps the `open` call in `try/except OSError` and re-raises `TemplateNotFound(template)`.",
+    "baseline_response": "PackageLoader raises FileNotFoundError instead of TemplateNotFound for missing templates.",
+    "posttrain_response": "`PackageLoader` now raises `TemplateNotFound` instead of `FileNotFoundError` when a template is missing."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_cond__5tgr5vh3",
+    "dataset_response": "The implementation change restores the missing `if idx: self.write(\", \")` guard in the `visit_Tuple` loop over `node.items`, adding commas between consecutive items.",
+    "baseline_response": "The fix involved adding the logic to insert a comma and space between elements of the tuple in the `visit_Tuple` method, ensuring that the generated Python code correctly represents the tuple structure and resolving the `UnboundLocalError`.",
+    "posttrain_response": "`UnboundLocalError` for tuple unpacking in `for` loops and other tuple expressions is fixed."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_cond__6zo4ucu0",
+    "dataset_response": "The fix is in `Parser._fail_ut_eof`: it now appends a hint identifying the innermost open block, using the last entry of `self._tag_stack` when that stack is non-empty.",
+    "baseline_response": "",
+    "posttrain_response": "`jinja2.Parser._fail_ut_eof` now appends `\"The innermost block that needs to be closed is {self._tag_stack[-1]!r}.\"` to the error message."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_cond__bjnzedfk",
+    "dataset_response": "The fix adds an early `isinstance(name, Template)` check in `Environment.get_template` that returns the template unchanged.",
+    "baseline_response": "The main change was adding a check in `Environment.get_template` to return a `Template` object unchanged if one is passed.",
+    "posttrain_response": "`Environment.get_template` now checks if the `name` argument is a `Template` object and returns it unchanged."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_cond__fk5kkok0",
+    "dataset_response": "The fix restores the guard in `CodeGenerator.visit_Name` and skips it only for declared parameters via the existing `VAR_LOAD_PARAMETER` / `parameter_is_undeclared` check.",
+    "baseline_response": "Undefined values no longer resolve to `Undefined`.",
+    "posttrain_response": "`jinja2` restores the `visit_Name` branch that wraps undefined variable references in `(undefined(name=...) if ... is missing else ...)`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_cond__iuobb16r",
+    "dataset_response": "`jinja2.meta.find_referenced_templates` now branches on `node.template` before reading `template.value`.",
+    "baseline_response": "",
+    "posttrain_response": "`meta.find_referenced_templates` now handles `include`/`extends`/`import`/`from` statements with a list or tuple as their template argument."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_loop__5u6020d7",
+    "dataset_response": "`node.targets` is visited first, so each target is now declared as a parameter in the inner frame, generating a separate local reference; that reference is reset to `missing` when the frame is left.",
+    "baseline_response": "",
+    "posttrain_response": "`visit_With` now visits the `targets` before the body."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_loop__bjb34p4a",
+    "dataset_response": "`CodeGenerator.visit_Dict` now restores the loop over `node.items`.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores the loop over `node.items` in `CodeGenerator.visit_Dict`, writing each key-value pair with a comma separator."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_loop__hwzozk26",
+    "dataset_response": "The fix restores the lookup loop in the `attrgetter` closure.",
+    "baseline_response": "The fix involved restoring the attribute lookup logic in `make_multi_attrgetter`, ensuring that attributes are correctly retrieved using `environment.getitem` for each part of the attribute path.",
+    "posttrain_response": "The `attrgetter` function now loops over each attribute part, uses `environment.getitem`, applies the `postprocess`, and stores the result in the output list."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_loop__mhkdyhdx",
+    "dataset_response": "The change in `Macro.__call__` fills each remaining parameter by popping a matching keyword argument when available, otherwise using the `missing` sentinel, appending them in order, and setting `found_caller` if `caller` is among them.",
+    "baseline_response": "The bug patch removed the logic that uses the missing variable to fill in default values for unprovided arguments, leading to a TypeError instead of default substitution.",
+    "posttrain_response": "`Macro._invoke` now restores the loop that fills in `missing` for the remaining arguments."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_loop__mruacha8",
+    "dataset_response": "`PackageLoader.list_templates` — the fix restores the directory-walking logic.",
+    "baseline_response": "PackageLoader.list_templates() wasn't correctly listing templates when the package was a directory.",
+    "posttrain_response": "`PackageLoader.list_templates` now returns templates for directory packages."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_loop__s4demm7f",
+    "dataset_response": "The fix restores the backward walk over the token stream in `_CommentFinder.find_backwards`: reverse-iterate tokens between the previous offset and the current message's offset, split the leading tag from each `comment`/`linecomment` token, and if the tag is in `comment_tags`, return the right-stripped remaining text.",
+    "baseline_response": "The main change was restoring the implementation of the `find_backwards` method in the `_CommentFinder` class to correctly identify and extract translator comments from the token stream.",
+    "posttrain_response": "`_CommentFinder.find_backwards` now walks backwards over the token stream from `self.offset` to `offset`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_wrapper__ewp05yfy",
+    "dataset_response": "The implementation change restores default binding in that branch: use `node.defaults[idx - len(node.args)]` if a default exists, otherwise assign an `undefined(...)` sentinel with a descriptive message, and still call `mark_parameter_stored(ref)`.",
+    "baseline_response": "",
+    "posttrain_response": "`CodeGenerator`'s macro body visit path restored the default argument handling in the `if {ref} is missing:` block."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_wrapper__juq0rzmd",
+    "dataset_response": "`Bucket.load_bytecode` restores `self.code` by having the change add a `marshal.load(f)` call after the checksum check.",
+    "baseline_response": "`load_bytecode` no longer restores code from a loaded bucket.",
+    "posttrain_response": "`Bucket.load_bytecode` now restores the `code` attribute from the marshalled bytecode when the checksum matches."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.func_pm_remove_wrapper__usq5bpv6",
+    "dataset_response": "`find_undeclared()` was missing the AST node-traversal loop.",
+    "baseline_response": "For loops and macros are broken in the current compiler.",
+    "posttrain_response": "`find_undeclared` now visits all nodes in the node tree again, restoring the registration of `loop`, `caller`, and `CallerFrame` as declared names."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__3acw1jdy",
+    "dataset_response": "`Symbols._define_ref` corrects `self.loads` to store the load keyed by `ident` rather than `name`.",
+    "baseline_response": "The main change was correcting the key in the loads dictionary to use the generated identifier in the _define_ref method of the Symbols class.",
+    "posttrain_response": "`Symbols._define_ref` now stores `load` in `self.loads[ident]` instead of `self.loads[name]`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__6003c4sl",
+    "dataset_response": "The `RootVisitor` symbol/frame analysis is corrected; `visit_For` restores `branch = node.else_`.",
+    "baseline_response": "I've successfully resolved the issue with the `{% for %}` loop's `{% else %}` block in the Jinja2 template engine.",
+    "posttrain_response": "`jinja2/idtracking.py` now correctly restores the original upstream behavior."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__7tt9debf",
+    "dataset_response": "Passing self restores the correct symbol table and name resolution.",
+    "baseline_response": "Corrected the initialization of RootVisitor in Symbols.analyze_node to use self (the Symbols object) instead of node.",
+    "posttrain_response": "`Symbols.analyze_node` now passes `self` instead of `node` to `RootVisitor.__init__`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__am0ifpwf",
+    "dataset_response": "`FrameSymbolVisitor.visit_Name` is fixed by restoring `node.name` to both `store()` and `load()` instead of `node.ctx` in `self.symbols.store(...)` / `self.symbols.load(...)`.",
+    "baseline_response": "The main change was reverting the incorrect use of node.ctx back to node.name in the visit_Name method of the FrameSymbolVisitor class.",
+    "posttrain_response": "`FrameSymbolVisitor.visit_Name` was calling `store(node.ctx)` and `load(node.ctx)` instead of `store(node.name)` and `load(node.name)`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__dud0un51",
+    "dataset_response": "The implementation now returns `sym` unconditionally.",
+    "baseline_response": "",
+    "posttrain_response": "`symbols_for_node` now returns the freshly analyzed `Symbols` object instead of the parent."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__dxiw7vg8",
+    "dataset_response": "Restoring for child in node.iter_child_nodes(): ensures every child node is visited by the symbol visitor.",
+    "baseline_response": "",
+    "posttrain_response": "`RootVisitor._simple_visit` was changed from `list(node.iter_child_nodes())[1:]` to `node.iter_child_nodes()`, restoring the original behavior."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__g2gh1vmd",
+    "dataset_response": "find_ref checks self.refs before self.parent.",
+    "baseline_response": "",
+    "posttrain_response": "`Symbols.find_ref` was fixed by restoring the correct lookup order: current scope first, then parent scope."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__h30yoxum",
+    "dataset_response": "In `FrameSymbolVisitor`, `inner_visit(node.elif_)` now makes the compiler account for `elif` branches, and `name[1]` now tracks the correct local name.",
+    "baseline_response": "The main change is in the `idtracking.py` file, specifically in the `visit_If` method of the `FrameSymbolVisitor` class, and the fix involves correctly accessing the `elif_` attribute of the `If` node, which was previously mistakenly set to `node.body`.",
+    "posttrain_response": "FrameSymbolVisitor.visit_If now calls inner_visit(node.elif_) instead of inner_visit(node.body) for the elif branch, and FrameSymbolVisitor.visit_FromImport restores name[1] for aliased imports."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__j4hhrt1q",
+    "dataset_response": "The fix moves the `return` so it only short-circuits when an outer reference exists; otherwise execution reaches `_define_ref(name, load=(VAR_LOAD_UNDEFINED, None))`, defining the name as a local of the current scope.",
+    "baseline_response": "Variables set inside a nested scope are no longer resolved correctly in `Symbols.store`.",
+    "posttrain_response": "`Symbols.store` now restores the correct logic."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__jo66ikm0",
+    "dataset_response": "The fix restores the correct behavior in `Symbols.dump_stores()`: it now includes every stored name (guarded only by `name not in rv`) and resolves references from `self` via `self.find_ref(name)` instead of `node.find_ref(name)`.",
+    "baseline_response": "Loop variables are no longer accessible inside `{% include %}` when using `{% for %}`.",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__kbb7pc14",
+    "dataset_response": "Loop variables are now scoped to the loop: `RootVisitor.visit_For` uses `store_as_param=True` for both the `body` and `test` branches.",
+    "baseline_response": "",
+    "posttrain_response": "`RootVisitor.visit_For` now calls `store_as_param=True` for `{% for %}` loop targets in the `body` and `test` branches, reverting the incorrect `store_as_param=False`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__pg1drtyc",
+    "dataset_response": "The fix changes RootVisitor.visit_OverlayScope to visit the entire node.body, registering all names used/assigned across the whole overlay scope.",
+    "baseline_response": "The fix involved changing the line in the `visit_OverlayScope` method from `for child in node.body[:1]:` to `for child in node.body:`.",
+    "posttrain_response": "`src/jinja2/idtracking.py` now visits the full body of `OverlayScope` in `Symbols` visitor."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__pl3uqp1e",
+    "dataset_response": "`RootVisitor` now assigns `self.sym_visitor` in `RootVisitor.__init__`.",
+    "baseline_response": "The `RootVisitor` class now correctly references the symbol visitor attribute, resolving the `AttributeError`.",
+    "posttrain_response": "The fix renames the attribute to `self.sym_visitor`, aligning the name in `__init__` with the rest of the class."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__r9du3iey",
+    "dataset_response": "`branch_update` restores `==` so the fallback applies only to names not stored in every branch, and `Symbols.copy` restores `.copy()` so branch symbol state is isolated.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores `Symbols.copy()` to use `.copy()` for `stores`, `Symbols.branch_update()` to check `branch_count == len(branch_symbols)`, and the `# type: ignore` comments."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__ub7job4e",
+    "dataset_response": "`RootVisitor.visit_AssignBlock` now restores iteration over the full `node.body`, rather than `node.body[1:]`.",
+    "baseline_response": "Set blocks no longer escape their contents when autoescaping is enabled.",
+    "posttrain_response": "The fix restores iteration over the full `node.body` list."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_modify__wnay22jy",
+    "dataset_response": "Restoring `node.name` in `self.symbols.load(node.name)` registers the correct name for `NSRef` namespace attribute assignments.",
+    "baseline_response": "",
+    "posttrain_response": "The fix restores `self.symbols.load(node.name)` in `FrameSymbolVisitor.visit_NSRef`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_rewrite__9t3ata45",
+    "dataset_response": "Fixed `InternationalizationExtension.parse`, restoring the canonical parser logic for `{% trans %}` / `{% pluralize %}` / `{% endtrans %}`.",
+    "baseline_response": "{% trans %} tag parsing is broken: whitespace trimming is always applied and pluralization/context forms fail.",
+    "posttrain_response": "`InternationalizationExtension.parse` was restored to the canonical upstream jinja2 3.1.4 implementation."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_rewrite__bsk2zods",
+    "dataset_response": "It now uses `(?:^|(?<=\\S))[^\\S\\r\\n]*` before the escaped prefix.",
+    "baseline_response": "Line comment prefix is no longer recognized when it isn't at the start of the line.",
+    "posttrain_response": "`compile_rules` now uses `r\"(?:^|(?<=\\S))[^\\S\\r\\n]*\" + e(environment.line_comment_prefix)` for `TOKEN_LINECOMMENT_BEGIN`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_rewrite__oa421oi1",
+    "dataset_response": "`DebugExtension._render` was restored from the refactor's sectioned layout to the original behavior.",
+    "baseline_response": "{% debug %} output changed to no longer list context/filters/tests names.",
+    "posttrain_response": "`src/jinja2/ext.py` now restores the original dict format with keys `context`, `filters`, `tests` and `pprint.pformat(result, depth=3, compact=True)`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_rewrite__oqo3heiy",
+    "dataset_response": "The fix restores the missing branch in `CodeGenerator.visit_Filter` for `Filter` AST nodes.",
+    "baseline_response": "",
+    "posttrain_response": "`CodeGenerator.visit_Filter` now handles `node.node is None` (filter blocks) and `node.node is not None` (filter expressions), with autoescape/volatile handling."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.lm_rewrite__ujjrosqb",
+    "dataset_response": "`Const.as_const` simply returns `self.value`, so `Const` folding works regardless of `eval_ctx.volatile`.",
+    "baseline_response": "Rendering a template where a constant expression is evaluated inside an `{% autoescape %}` block whose argument is not statically known now blows up with a `jinja2.nodes.Impossible` exception.",
+    "posttrain_response": "`Const.as_const` was reverted to its original implementation, removing the `Impossible` check on `eval_ctx.volatile`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__12cymcab",
+    "dataset_response": "`symbols_for_node` now returns `sym` rather than `parent_symbols or sym`, and `FrameSymbolVisitor.visit_NSRef` is fixed by loading `node.name` unchanged instead of `self.symbols.load(node.name[:-1])`.",
+    "baseline_response": "The issue was caused by two incorrect changes in the `idtracking.py` file.",
+    "posttrain_response": "Two regressions were fixed: `symbols_for_node` now returns `sym` instead of `parent_symbols or sym`, and `FrameSymbolVisitor.visit_NSRef` now loads the full namespace name `node.name` instead of `node.name[:-1]`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__1jsg2o7h",
+    "dataset_response": "`{% with %}` and innermost-block syntax error hints are fixed.",
+    "baseline_response": "The problem with the `{% with %}` tag causing a `NameError` was fixed by ensuring the `parse_with` method correctly parses the block content using `parse_statements` with the appropriate end tag, and the missing \"innermost block\" hint in syntax error messages was restored by adding the relevant check in the error message construction logic.",
+    "posttrain_response": "The `{% with %}` tag and syntax error messages are fixed."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__2f8t9kdu",
+    "dataset_response": "FileSystemBytecodeCache now inherits from BytecodeCache again, restoring get_bucket, set_bucket, get_cache_key, and get_source_checksum, and Bucket.load_bytecode now sets bucket.code via self.code = marshal.load(f).",
+    "baseline_response": "",
+    "posttrain_response": "`FileSystemBytecodeCache` now inherits from `BytecodeCache` and `Bucket.load_bytecode` loads the stored code via `marshal.load`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__3d0cy54s",
+    "dataset_response": "Two regressions in Jinja's identifier-tracking module were fixed.",
+    "baseline_response": "",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__5cuxf0jc",
+    "dataset_response": "Fixed: `join` now applies `attribute`, and `indent` now handles `blank` correctly.",
+    "baseline_response": "",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__6tcr4pqn",
+    "dataset_response": "The fix restores the `look()` and `skip()` methods on `TokenStream`.",
+    "baseline_response": "",
+    "posttrain_response": "`look` and `skip` are restored in `TokenStream`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__785m8tam",
+    "dataset_response": "In `TemplateStream.dump()`, I moved the file-opening logic back before the `try` and relocated the docstring to the top of the method, and in `Environment.compile_templates()`, I restored the `ModuleLoader.get_module_filename(name)` call and the `self.loader.get_source(self, name)` call, and I also restored the `info.external_attr = 0o755 << 16` line.",
+    "baseline_response": "",
+    "posttrain_response": "`Environment.compile_templates()` and `TemplateStream.dump()` are fixed."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__7gzaav7b",
+    "dataset_response": "With `rv.__dict__.update(self.__dict__)` restored, the copy is a proper clone.",
+    "baseline_response": "",
+    "posttrain_response": "`Symbols.copy()` now copies the parent/level reference correctly, `visit_If` restores `elif_symbols = inner_visit(node.elif_)`, and `visit_FromImport` stores the alias instead of the original name."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__7r5yfj7i",
+    "dataset_response": "The fix checks `self.refs` first, then falls back to the parent, and `RootVisitor.visit_OverlayScope` now visits the full body for the i18n `{% trans %}` overlay scope.",
+    "baseline_response": "",
+    "posttrain_response": "`Symbols.find_ref` now checks `self.refs` before the parent scope, and `RootVisitor.visit_OverlayScope` visits all body nodes instead of just the first."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__8tj5pftz",
+    "dataset_response": "Per-frame symbol tracking is restored.",
+    "baseline_response": "Variable/symbol tracking of template blocks seems to have regressed.",
+    "posttrain_response": ""
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__9uvdrq5g",
+    "dataset_response": "Fixed both broken filters in `src/jinja2/filters.py`.",
+    "baseline_response": "`slice` should split a sequence into the requested number of evenly sized chunks, and `sort(attribute=...)` should order items by the given attribute.",
+    "posttrain_response": "`make_multi_attrgetter` now correctly populates the list of attribute values, and `sync_do_slice` uses integer division and modulus to compute slice sizes and extra slices."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__bj52k2ya",
+    "dataset_response": "Both regressions in `src/jinja2/ext.py` are now fixed.",
+    "baseline_response": "",
+    "posttrain_response": "`jinja2/ext.py` now renders the `{% debug %}` tag as a single mapping with plain keys and Babel extraction returns trailing/leading comment tags; The `DebugExtension._render` function is restored to return `pprint.pformat(result, depth=3, compact=True)` and `extract_from_ast` is fixed to yield comment tags."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__c4d4nmzs",
+    "dataset_response": "I restored Macro.__call__, and Context.call's eval-context branch is corrected to + args.",
+    "baseline_response": "Macros are no longer callable.",
+    "posttrain_response": "`Macro` is now callable again."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__cy5tv17v",
+    "dataset_response": "`Symbols.load()` and `RootVisitor._simple_visit()` are the primary components corrected for two regressions: `Symbols.load()` now stores the load tuple as `(VAR_LOAD_RESOLVE, name)` rather than `(name, VAR_LOAD_RESOLVE)`, and `RootVisitor._simple_visit()` now iterates all `node.iter_child_nodes()` rather than `list(node.iter_child_nodes())[1:]`.",
+    "baseline_response": "The load() method had the tuple order reversed, and the _simple_visit method was skipping the first child node.",
+    "posttrain_response": "`Symbols.load` now uses `(VAR_LOAD_RESOLVE, name)` instead of `(name, VAR_LOAD_RESOLVE)`, and `RootVisitor._simple_visit` now iterates all children instead of skipping the first."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__d134beww",
+    "dataset_response": "The fix restores store_as_param=True for both the body and test branches of visit_For and re-adds that loop in visit_With.",
+    "baseline_response": "",
+    "posttrain_response": "Restoring `store_as_param=True` for `for` targets and visiting `with` targets in `RootVisitor.visit_With` makes them appear in the symbol table."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__e5p2pn33",
+    "dataset_response": "`src/jinja2/idtracking.py` is fixed by restoring two pieces of correct logic in `RootVisitor.visit_For` and `Symbols.store`.",
+    "baseline_response": "",
+    "posttrain_response": "RuntimeError: Unknown for branch is fixed by restoring the correct order in RootVisitor.visit_For() and the correct early return in Symbols.store()."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__fxikvdap",
+    "dataset_response": "Fixed: `lstrip_blocks`/`trim_blocks` now strip leading whitespace again.",
+    "baseline_response": null,
+    "posttrain_response": "`jinja2` now correctly restores the behavior of `lstrip_blocks` and `trim_blocks` in the `Lexer`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__i9hd62fh",
+    "dataset_response": "Primary restoration is `Template.render_async`.",
+    "baseline_response": "",
+    "posttrain_response": "`render_async`, `_get_default_module`, `get_template`'s `Template` shortcut, and `parent` join are restored."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__ipduza7m",
+    "dataset_response": "`do_filesizeformat` and `do_round` now apply the corrected scaling.",
+    "baseline_response": "filesizeformat(binary=True) and round filter produce incorrect output.",
+    "posttrain_response": "`filesizeformat` uses `base * bytes / unit` instead of `base / bytes / unit`, and `round` scales by `10**precision` before applying the rounding function."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__j6gk826y",
+    "dataset_response": "The fix restores: `comma` means more elements follow and the expression is a tuple; no `comma` ends the loop, and a leading `colon` yields `args = [None]`; otherwise parse the expression and consume a following `colon`.",
+    "baseline_response": "Template parsing fails for several expressions that used to work.",
+    "posttrain_response": "The fix restores the correct branch order in Parser.parse_subscribed and Parser.parse_tuple, so jinja2 now correctly parses slice expressions and function calls with arguments."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__m3abuedl",
+    "dataset_response": "`FrameSymbolVisitor.visit_Name` now uses `node.name` instead of `self.symbols.store(node.ctx)` / `self.symbols.load(node.ctx)`.",
+    "baseline_response": "Variable scoping is completely broken for loops, blocks and macros.",
+    "posttrain_response": "Three bugs were fixed in `jinja2`: `Symbols.copy()` now copies `stores` instead of sharing it, `Symbols.branch_update()` now skips branch symbols with `branch_count == len(branch_symbols)` instead of `!=`, and `FrameSymbolVisitor.visit_Name`/`visit_NSRef` now use `name` instead of `ctx` for `store`/`load`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__p792g80o",
+    "dataset_response": "Restoring the `try/except VisitorExit` traversal makes undeclared-name detection work again, and the restored implementation handles `None` by emitting the current frame buffer.",
+    "baseline_response": "",
+    "posttrain_response": "`find_undeclared` now correctly visits all nodes and stops at `VisitorExit`, and `visit_Filter` handles `node.node is None` by writing to the current buffer."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__pj5zzgf0",
+    "dataset_response": "Two pieces of logic are restored in `src/jinja2/compiler.py`: `visit_Name` now emits a guard for variable loads, and `visit_Tuple` restores the comma separator.",
+    "baseline_response": "The repository is now updated to correctly handle undefined variables and tuple literals.",
+    "posttrain_response": "The fix restores the `visit_Name` undefined handling and the tuple comma rendering in `visit_Tuple`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__tpit6rsd",
+    "dataset_response": "The implementation change restores the eager render: `body_stream = list(template.root_render_func(context))` and `self._body_stream = body_stream` before copying exported names.",
+    "baseline_response": "",
+    "posttrain_response": "`TemplateModule.__init__` now renders the body stream when `body_stream` is `None`, so `{% set %}`/`{% macro %}` variables and includes/imports with context are exported onto the module; `TemplateExpression.__call__` converts `Undefined` to `None` when `undefined_to_none=True`, and `undefined_to_none=False` still returns `Undefined`."
+  },
+
+  {
+    "task_name": "pallets__jinja.ada0a9a6.combine_file__wscetrdh",
+    "dataset_response": "`visit_Dict` now iterates `node.items` and emits each `key: value` pair, visiting both key and value nodes, rather than only `{` and `}`, and the macro default index is restored from `idx + len(node.args)` to `idx - len(node.args)` in both the `caller` validation check and parameter-default emission.",
+    "baseline_response": "The main change involves fixing the rendering of dict literals and macro parameter defaults in the Jinja2 template.",
+    "posttrain_response": ""
+  }
+]

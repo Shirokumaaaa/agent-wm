@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watermark-pipeline"
+version = "0.1.0"
+description = "Standalone trajectory watermark detection pipeline"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+semantic = [
+    "numpy==2.5.4",
+    "sentence-transformers>=3.0",
+]
+semantic-cpu = [
+    "numpy==2.5.4",
+    "fastembed>=0.7",
+    "onnxruntime>=1.20",
+]
+swegym = ["pyarrow"]
+
+[project.scripts]
+watermark-pipeline = "watermark_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
