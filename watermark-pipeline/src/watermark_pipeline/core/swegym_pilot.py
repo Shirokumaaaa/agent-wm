@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
-import secrets
 import statistics
 import threading
 import time
@@ -15,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .response_rewriter import OpenAICompatibleRewriter
+from .runtime_config import load_repo_env, require_env
 from .semantic_pipeline import (
     ResponseEmbeddingLimitError,
     _encoder,
@@ -74,15 +73,14 @@ def _freeze_records(candidates_path: Path, output: Path) -> list[dict[str, Any]]
     return records
 
 
-def _private_keys(output: Path) -> dict[str, str]:
-    path = output / "watermark-keys.json"
-    if path.exists():
-        return _read_json(path)
-    keys = {name: secrets.token_hex(32) for name in KEY_NAMES}
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as stream:
-        json.dump(keys, stream)
-    return keys
+def _private_keys(_output: Path) -> dict[str, str]:
+    load_repo_env()
+    names = {
+        "key_secret": "WATERMARK_KEY_SECRET",
+        "key_query": "WATERMARK_KEY_QUERY",
+        "key_response": "WATERMARK_KEY_RESPONSE",
+    }
+    return {name: require_env(names[name]) for name in KEY_NAMES}
 
 
 def _append_event(path: Path, phase: str, event: dict[str, Any]) -> None:

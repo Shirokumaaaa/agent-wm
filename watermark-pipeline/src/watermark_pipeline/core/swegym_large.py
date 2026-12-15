@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import time
 from collections import Counter
 from collections.abc import Mapping
@@ -17,39 +16,15 @@ from .semantic_pipeline import (
     _load_semantic_config,
 )
 from .semantic_records import load_records, write_jsonl_new
+from .runtime_config import env_int, load_repo_env
 from .swegym_pilot import (
     _append_event,
     _export_dataset,
-    _private_keys,
     _publish,
     _read_json,
     _score_and_rewrite,
     _write_json,
 )
-
-
-EXPECTED_RECORDS = 200
-EXPECTED_MESSAGE = "0101010101010101"
-
-
-def _load_environment_file(path: Path) -> None:
-    if not path.is_file():
-        return
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("export "):
-            line = line.removeprefix("export ").strip()
-        if "=" not in line:
-            continue
-        name, value = line.split("=", 1)
-        name = name.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        if name and name not in os.environ:
-            os.environ[name] = value
 
 
 def _validate_candidate(row: Mapping[str, Any], index: int) -> None:
@@ -93,9 +68,10 @@ def _freeze_input(
     allow_partial: bool,
 ) -> list[dict[str, Any]]:
     candidates = load_records(candidates_path)
-    if len(candidates) != EXPECTED_RECORDS and not allow_partial:
+    expected_records = env_int("SWEGYM_LARGE_RECORD_COUNT")
+    if len(candidates) != expected_records and not allow_partial:
         raise ValueError(
-            f"SWE-Gym large run requires {EXPECTED_RECORDS} candidates, found {len(candidates)}"
+            f"SWE-Gym large run requires {expected_records} candidates, found {len(candidates)}"
         )
     selected = candidates if limit is None else candidates[:limit]
     record_ids: set[str] = set()
@@ -207,12 +183,12 @@ def run_swegym_large(
     allow_partial: bool = False,
 ) -> dict[str, Any]:
     """Generate watermarked terminal responses with resumable per-task artifacts."""
+    load_repo_env()
+    expected_records = env_int("SWEGYM_LARGE_RECORD_COUNT")
     if not 1 <= workers <= 8:
         raise ValueError("workers must be between 1 and 8")
-    if limit is not None and not 1 <= limit <= EXPECTED_RECORDS:
-        raise ValueError(f"limit must be between 1 and {EXPECTED_RECORDS}")
-    repository_root = Path(__file__).resolve().parents[4]
-    _load_environment_file(repository_root / ".env")
+    if limit is not None and not 1 <= limit <= expected_records:
+        raise ValueError(f"limit must be between 1 and {expected_records}")
     output.mkdir(parents=True, exist_ok=True)
     (output / "items").mkdir(exist_ok=True)
     started = time.monotonic()
@@ -223,24 +199,12 @@ def run_swegym_large(
         allow_partial=allow_partial,
     )
     _, section, _ = _load_semantic_config(configuration, mode="watermark")
-    message = str(section["watermark_message"])
-    if message != EXPECTED_MESSAGE:
-        raise ValueError(
-            f"large run requires the frozen 16-bit message {EXPECTED_MESSAGE}"
-        )
-    if str(section.get("target_signs")) != "+-":
-        raise ValueError("large run requires target_signs='+-'")
-    if int(section["code_modulus"]) != 256:
-        raise ValueError("large run requires code_modulus=256")
-    if float(section.get("min_margin")) != 0.02:
-        raise ValueError("large run requires min_margin=0.02")
-
     manifest = _generation_manifest(section, candidates_path, rows)
     manifest_path = output / "manifest.json"
     if manifest_path.exists() and _read_json(manifest_path) != manifest:
         raise ValueError("large-run configuration changed; choose a new output directory")
     _write_json(manifest_path, manifest)
-    config = {**section, **_private_keys(output), "target_signs": "+-"}
+    config = dict(section)
     resumed_item_count = sum(
         (output / "items" / row["record_id"] / "result.json").exists()
         for row in rows

@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -17,13 +18,18 @@ from response_harness import (
 )
 
 
-DEFAULT_INSTANCES = [
-    "Project-MONAI__MONAI-2645",
-    "Project-MONAI__MONAI-907",
-    "python__mypy-15155",
-    "dask__dask-10972",
-    "getmoto__moto-4972",
-]
+ROOT = Path(__file__).resolve().parents[2]
+WATERMARK_SRC = ROOT / "watermark-pipeline/src"
+if str(WATERMARK_SRC) not in sys.path:
+    sys.path.insert(0, str(WATERMARK_SRC))
+
+from watermark_pipeline.core.runtime_config import (  # noqa: E402
+    env_bool,
+    env_int,
+    env_relpath,
+    env_text,
+    resolve_repo_path,
+)
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -122,21 +128,51 @@ def render_report(results: list[dict[str, Any]], models: list[str], instances: l
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--env-file", type=Path, required=True)
-    parser.add_argument("--endpoint", default="https://api.deepseek.com/chat/completions")
-    parser.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--env-file", type=Path)
+    parser.add_argument("--endpoint")
+    parser.add_argument("--api-key-env")
     parser.add_argument("--model", action="append", dest="models")
     parser.add_argument("--instance-id", action="append", dest="instances")
-    parser.add_argument("--max-tokens", type=int, default=1200)
-    parser.add_argument("--attempts", type=int, default=2)
+    parser.add_argument("--max-tokens", type=int)
+    parser.add_argument("--attempts", type=int)
     args = parser.parse_args()
 
-    load_env_file(args.env_file)
-    models = args.models or ["deepseek-flash", "deepseek-v4-pro"]
-    instances = args.instances or DEFAULT_INSTANCES
-    run_dir = args.run_dir.resolve()
+    load_env_file(args.env_file or ROOT / ".env")
+    args.endpoint = args.endpoint or env_text("SWEGYM_FINAL_RESPONSE_ENDPOINT")
+    args.api_key_env = args.api_key_env or env_text("SWEGYM_FINAL_RESPONSE_API_KEY_ENV")
+    args.max_tokens = (
+        args.max_tokens
+        if args.max_tokens is not None
+        else env_int("SWEGYM_RESPONSE_SMOKE_MAX_TOKENS")
+    )
+    args.attempts = (
+        args.attempts
+        if args.attempts is not None
+        else env_int("SWEGYM_RESPONSE_SMOKE_ATTEMPTS")
+    )
+    models = args.models or [
+        value.strip()
+        for value in env_text("SWEGYM_RESPONSE_SMOKE_MODELS").split(",")
+        if value.strip()
+    ]
+    instances = args.instances or [
+        value.strip()
+        for value in env_text("SWEGYM_RESPONSE_SMOKE_INSTANCES").split(",")
+        if value.strip()
+    ]
+    run_dir = (
+        resolve_repo_path(args.run_dir)
+        if args.run_dir is not None
+        else env_relpath("SWEGYM_RESPONSE_SMOKE_RUN_DIR")
+    )
+    output_dir = (
+        resolve_repo_path(args.output_dir)
+        if args.output_dir is not None
+        else env_relpath("SWEGYM_RESPONSE_SMOKE_OUTPUT_DIR")
+    )
+    allow_fallback = env_bool("SWEGYM_DETECTION_ALLOW_FALLBACK")
     samples = {row["instance_id"]: row for row in read_jsonl(run_dir / "samples.jsonl")}
     latest: dict[tuple[str, str], dict[str, Any]] = {}
     for row in read_jsonl(run_dir / "evaluations.jsonl"):
@@ -167,7 +203,7 @@ def main() -> int:
             detection = extract_detection_response(
                 final_response=harness.get("response", ""),
                 trajectory=trajectory,
-                allow_fallback=True,
+                allow_fallback=allow_fallback,
             )
             patch = str(info.get("submission") or "")
             results.append(
@@ -205,12 +241,12 @@ def main() -> int:
                 )
             )
 
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    (args.output_dir / "results.jsonl").write_text(
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "results.jsonl").write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in results),
         encoding="utf-8",
     )
-    (args.output_dir / "summary.json").write_text(
+    (output_dir / "summary.json").write_text(
         json.dumps(
             {
                 "models": models,
@@ -228,7 +264,7 @@ def main() -> int:
         + "\n",
         encoding="utf-8",
     )
-    (args.output_dir / "report.md").write_text(
+    (output_dir / "report.md").write_text(
         render_report(results, models, instances),
         encoding="utf-8",
     )

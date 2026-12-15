@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import statistics
+import sys
 from pathlib import Path
 
 import pyarrow.parquet as parquet
@@ -12,10 +13,23 @@ from transformers import AutoTokenizer
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PILOT = ROOT.parent / "artifacts/swegym-qwen3-coder-30b-pilot"
-MODEL = PILOT / "model"
-SOURCE = PILOT / "sft-491-symbol164-v1/train.parquet"
-OUTPUT = PILOT / "sft-491-symbol164-v1/llamafactory"
+WATERMARK_SRC = ROOT / "watermark-pipeline/src"
+if str(WATERMARK_SRC) not in sys.path:
+    sys.path.insert(0, str(WATERMARK_SRC))
+
+from watermark_pipeline.core.runtime_config import (  # noqa: E402
+    env_relpath,
+    env_text,
+    load_repo_env,
+)
+
+
+load_repo_env()
+MODEL = env_relpath("SWEGYM_MODEL_DIR")
+SOURCE = env_relpath("SWEGYM_WATERMARKED_TRAINING_SOURCE")
+OUTPUT = env_relpath("SWEGYM_SFT_DATASET_DIR")
+REPLACEMENTS = env_relpath("SWEGYM_TRAINING_REPLACEMENTS")
+DATASET_NAME = env_text("SWEGYM_SFT_DATASET_NAME")
 CONTINUE_PROMPT = "Please continue working on the task on whatever approach you think is suitable."
 FUNCTION_PATTERN = re.compile(r"<function=([A-Za-z0-9_]+)>(.*?)</function>", re.DOTALL)
 PARAMETER_PATTERN = re.compile(r"<parameter=([^>]+)>(.*?)</parameter>", re.DOTALL)
@@ -105,24 +119,6 @@ TOOLS = [
         },
     },
 ]
-
-DATASET_INFO = {
-    "swegym_491_qwen3_coder": {
-        "file_name": "swegym_491_qwen3_coder.jsonl",
-        "formatting": "sharegpt",
-        "columns": {"messages": "conversations"},
-        "tags": {
-            "role_tag": "from",
-            "content_tag": "value",
-            "user_tag": "human",
-            "assistant_tag": "gpt",
-            "observation_tag": "observation",
-            "function_tag": "function_call",
-            "system_tag": "system",
-        },
-    }
-}
-
 
 def sha256(path):
     digest = hashlib.sha256()
@@ -286,12 +282,29 @@ def main():
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--model", type=Path, default=MODEL)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
+    parser.add_argument("--replacements", type=Path, default=REPLACEMENTS)
+    parser.add_argument("--dataset-name", default=DATASET_NAME)
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     table = parquet.read_table(args.source)
     rows = table.to_pylist()
-    if len(rows) != 491:
-        raise ValueError(f"Expected 491 source rows, found {len(rows)}")
+    if not rows:
+        raise ValueError("source parquet contains no rows")
+    replacement_rows = [
+        json.loads(line)
+        for line in args.replacements.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    replacements_by_source_row = {
+        int(row["source_row"]): row for row in replacement_rows
+    }
+    if len(replacements_by_source_row) != len(replacement_rows):
+        raise ValueError("replacement manifest contains duplicate source_row values")
+    if any(
+        not 0 <= source_row < len(rows)
+        for source_row in replacements_by_source_row
+    ):
+        raise ValueError("replacement manifest references an out-of-range source_row")
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
     model_config = AutoConfig.from_pretrained(args.model, trust_remote_code=True)
     model_max_length = int(model_config.max_position_embeddings)
@@ -306,7 +319,7 @@ def main():
     if not system_render.startswith(system_start) or system_end not in system_render:
         raise ValueError("Could not isolate the model's exact tool-aware system prompt")
     system_prompt = system_render[len(system_start) : system_render.index(system_end)]
-    data_path = args.output_dir / "swegym_491_qwen3_coder.jsonl"
+    data_path = args.output_dir / f"{args.dataset_name}.jsonl"
     audit_path = args.output_dir / "audit.jsonl"
     lengths = []
     total_calls = 0
@@ -332,14 +345,19 @@ def main():
             total_calls += call_count
             total_observations += observation_count
             total_submits += submit_count
-            is_watermarked = index >= 327
+            replacement = replacements_by_source_row.get(index)
+            is_watermarked = replacement is not None
             watermarked += int(is_watermarked)
             data_file.write(json.dumps(record, ensure_ascii=False) + "\n")
             audit_file.write(
                 json.dumps(
                     {
                         "output_row": index,
+                        "source_row": index,
                         "source_group": "watermarked" if is_watermarked else "original",
+                        "watermark_record_id": (
+                            replacement["record_id"] if replacement is not None else None
+                        ),
                         "assistant_actions": call_count,
                         "tool_observations": observation_count,
                         "terminal_submit_calls": submit_count,
@@ -349,15 +367,34 @@ def main():
                 )
                 + "\n"
             )
+    dataset_info = {
+        args.dataset_name: {
+            "file_name": data_path.name,
+            "formatting": "sharegpt",
+            "columns": {"messages": "conversations"},
+            "tags": {
+                "role_tag": "from",
+                "content_tag": "value",
+                "user_tag": "human",
+                "assistant_tag": "gpt",
+                "observation_tag": "observation",
+                "function_tag": "function_call",
+                "system_tag": "system",
+            },
+        }
+    }
     (args.output_dir / "dataset_info.json").write_text(
-        json.dumps(DATASET_INFO, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        json.dumps(dataset_info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     maximum = max(lengths)
     cutoff_len = ((maximum + 4095) // 4096) * 4096
     manifest = {
         "source": str(args.source.resolve()),
         "source_sha256": sha256(args.source),
+        "replacements": str(args.replacements.resolve()),
+        "replacements_sha256": sha256(args.replacements),
         "model": str(args.model.resolve()),
+        "dataset_name": args.dataset_name,
         "rows": len(rows),
         "watermarked_rows": watermarked,
         "original_rows": len(rows) - watermarked,

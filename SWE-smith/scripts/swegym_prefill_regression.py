@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -19,16 +20,23 @@ from typing import Any
 from response_harness import clean_text, load_env_file
 
 
-FINAL_INSTRUCTION = """The execution phase for this task is over.
+ROOT = Path(__file__).resolve().parents[2]
+WATERMARK_SRC = ROOT / "watermark-pipeline/src"
+if str(WATERMARK_SRC) not in sys.path:
+    sys.path.insert(0, str(WATERMARK_SRC))
 
-Do not call tools and do not act on the environment. Using the complete problem,
-trajectory, tool observations, patch-related edits, and checks already shown above,
-write the final user-facing response.
+from watermark_pipeline.core.runtime_config import (  # noqa: E402
+    FINAL_RESPONSE_INSTRUCTION,
+    build_chat_completion_payload,
+    env_float,
+    env_int,
+    env_text,
+    env_relpath,
+    resolve_repo_path,
+)
 
-Summarize the root cause, the behavior or files changed, verification actually run,
-and any tests or limitations that remain unverified. Use only evidence present in
-the supplied context. Return one natural-language response only. Do not start with
-a plan or text such as "Let me", "I will now", or "Next I". """
+
+FINAL_INSTRUCTION = FINAL_RESPONSE_INSTRUCTION
 
 TOOL_TEXT = re.compile(r"^\s*<(?:function|tool_call)\b", re.IGNORECASE)
 
@@ -131,15 +139,13 @@ def request_once(
     max_tokens: int,
     timeout: float,
 ) -> dict[str, Any]:
-    payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "tool_choice": "none",
-    }
-    if "api.deepseek.com" in endpoint:
-        payload["thinking"] = {"type": "disabled"}
+    payload = build_chat_completion_payload(
+        endpoint=endpoint,
+        model=model,
+        messages=messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
     request = urllib.request.Request(
         endpoint,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -365,24 +371,55 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidates", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--endpoint", required=True)
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
-    parser.add_argument(
-        "--env-file",
-        type=Path,
-        default=Path("/root/autodl-tmp/agentwm/agent-wm/.env"),
-    )
-    parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--max-tokens", type=int, default=1200)
-    parser.add_argument("--timeout", type=float, default=180.0)
-    parser.add_argument("--attempts", type=int, default=3)
+    parser.add_argument("--candidates", type=Path)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--endpoint")
+    parser.add_argument("--model")
+    parser.add_argument("--api-key-env")
+    parser.add_argument("--env-file", type=Path)
+    parser.add_argument("--workers", type=int)
+    parser.add_argument("--temperature", type=float)
+    parser.add_argument("--max-tokens", type=int)
+    parser.add_argument("--timeout", type=float)
+    parser.add_argument("--attempts", type=int)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--allow-partial", action="store_true")
     args = parser.parse_args()
+    load_env_file(args.env_file or ROOT / ".env")
+    args.candidates = (
+        resolve_repo_path(args.candidates)
+        if args.candidates is not None
+        else env_relpath("SWEGYM_PREFILL_CANDIDATES")
+    )
+    args.output_dir = (
+        resolve_repo_path(args.output_dir)
+        if args.output_dir is not None
+        else env_relpath("SWEGYM_PREFILL_OUTPUT_DIR")
+    )
+    args.endpoint = args.endpoint or env_text("SWEGYM_PREFILL_ENDPOINT")
+    args.model = args.model or env_text("SWEGYM_PREFILL_MODEL")
+    args.api_key_env = args.api_key_env or env_text("SWEGYM_PREFILL_API_KEY_ENV")
+    args.workers = args.workers if args.workers is not None else env_int("SWEGYM_PREFILL_WORKERS")
+    args.temperature = (
+        args.temperature
+        if args.temperature is not None
+        else env_float("SWEGYM_PREFILL_TEMPERATURE")
+    )
+    args.max_tokens = (
+        args.max_tokens
+        if args.max_tokens is not None
+        else env_int("SWEGYM_PREFILL_MAX_TOKENS")
+    )
+    args.timeout = (
+        args.timeout
+        if args.timeout is not None
+        else env_float("SWEGYM_PREFILL_TIMEOUT_SECONDS")
+    )
+    args.attempts = (
+        args.attempts
+        if args.attempts is not None
+        else env_int("SWEGYM_PREFILL_ATTEMPTS")
+    )
     if not 1 <= args.workers <= 16:
         parser.error("--workers must be between 1 and 16")
     if args.limit is not None and args.limit < 1:

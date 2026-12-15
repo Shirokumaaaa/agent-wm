@@ -20,6 +20,12 @@ semantic-cpu = [
     "onnxruntime>=1.20",
 ]
 swegym = ["pyarrow"]
+swegym-v31 = [
+    "numpy==2.5.4",
+    "scipy>=1.13",
+    "fastembed>=0.7",
+    "onnxruntime>=1.20",
+]
 
 [project.scripts]
 watermark-pipeline = "watermark_pipeline.cli:main"

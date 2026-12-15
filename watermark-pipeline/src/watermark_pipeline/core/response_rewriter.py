@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from .config import load_config
+from .runtime_config import build_chat_completion_payload
 
 
 def load_rewriter_profile(path: Path) -> dict[str, Any]:
@@ -145,16 +146,15 @@ class OpenAICompatibleRewriter:
         return candidates
 
     def complete(self, messages: list[dict[str, str]]) -> Mapping[str, Any]:
-        body = json.dumps(
-            {
-                "model": self.model,
-                "messages": messages,
-                "temperature": float(self.temperature),
-                "max_tokens": self.max_tokens,
-                **self.request_options,
-            },
-            ensure_ascii=False,
-        ).encode("utf-8")
+        payload = build_chat_completion_payload(
+            endpoint=self.base_url,
+            model=self.model,
+            messages=messages,
+            temperature=float(self.temperature),
+            max_tokens=self.max_tokens,
+        )
+        payload.update(self.request_options)
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         url = self.base_url
         if not url.endswith("/chat/completions"):
             url += "/chat/completions"

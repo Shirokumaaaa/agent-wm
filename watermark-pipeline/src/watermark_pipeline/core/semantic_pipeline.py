@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -13,12 +14,12 @@ from .config import load_config
 from .contracts import SampleResult
 from .detection.aggregate import summarize
 from .detection.semantic_hyperplane import (
-    TARGET_SIGNS,
     evaluate_sentence_embeddings,
 )
 from .embeddings.bge import BGEEncoder, DEFAULT_MODEL_NAME, MAX_SEQUENCE_LENGTH
 from .reporting.report import write_report
 from .response_rewriter import OpenAICompatibleRewriter, load_rewriter_profile
+from .runtime_config import env_relpath, load_repo_env
 from .sentence_segmentation import SentenceSpan, split_response_sentences
 from .semantic_records import (
     extract_query_response,
@@ -248,6 +249,7 @@ def run_semantic_detection(config_path: Path) -> Path:
 def _load_semantic_config(
     config_path: Path, *, mode: str
 ) -> tuple[dict[str, Any], Mapping[str, Any], tuple[Path, Path, Path]]:
+    load_repo_env()
     config_path = config_path.expanduser().resolve()
     config = load_config(config_path)
     section = config.get("semantic_hyperplane")
@@ -259,6 +261,7 @@ def _load_semantic_config(
         profile_path = _resolve_path(_required_text(local, "profile"), config_path.parent)
         del local["profile"]
         section = {**section, "rewriter": {**load_rewriter_profile(profile_path), **local}}
+    section = _apply_environment_overrides(section)
     input_path = _configured_path(section, "input_file", config_path.parent)
     if mode == "watermark":
         output_path = _configured_path(section, "output_file", config_path.parent)
@@ -280,11 +283,95 @@ def _load_semantic_config(
     return config, section, (input_path, output_path, report_dir)
 
 
+def _has_environment(name: str) -> bool:
+    return name in os.environ and bool(os.environ[name].strip())
+
+
+def _environment_bool(name: str) -> bool:
+    value = os.environ[name].strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    raise ValueError(f"environment variable {name} must be a boolean, got {value!r}")
+
+
+def _apply_environment_overrides(
+    section: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Apply repository .env values as the single source of watermark configuration."""
+    result = dict(section)
+    text_fields = {
+        "watermark_message": "WATERMARK_MESSAGE",
+        "target_signs": "WATERMARK_TARGET_SIGNS",
+        "embedding_model": "WATERMARK_EMBEDDING_MODEL",
+        "device": "WATERMARK_DEVICE",
+        "key_secret": "WATERMARK_KEY_SECRET",
+        "key_query": "WATERMARK_KEY_QUERY",
+        "key_response": "WATERMARK_KEY_RESPONSE",
+        "id_field": "WATERMARK_ID_FIELD",
+        "query_field": "WATERMARK_QUERY_FIELD",
+        "response_field": "WATERMARK_RESPONSE_FIELD",
+    }
+    for field, name in text_fields.items():
+        if _has_environment(name):
+            result[field] = os.environ[name]
+    integer_fields = {
+        "code_modulus": "WATERMARK_CODE_MODULUS",
+    }
+    for field, name in integer_fields.items():
+        if _has_environment(name):
+            result[field] = int(os.environ[name])
+    if _has_environment("WATERMARK_MIN_MARGIN"):
+        result["min_margin"] = float(os.environ["WATERMARK_MIN_MARGIN"])
+    if _has_environment("WATERMARK_REJECT_OVERLONG_RESPONSE_SPANS"):
+        result["reject_overlong_response_spans"] = _environment_bool(
+            "WATERMARK_REJECT_OVERLONG_RESPONSE_SPANS"
+        )
+    for field, name in {
+        "input_file": "WATERMARK_INPUT_FILE",
+        "output_file": "WATERMARK_OUTPUT_FILE",
+        "report_dir": "WATERMARK_REPORT_DIR",
+    }.items():
+        if _has_environment(name):
+            result[field] = str(env_relpath(name))
+
+    rewriter = dict(result.get("rewriter", {}))
+    if _has_environment("WATERMARK_REWRITER_ENABLED"):
+        rewriter["enabled"] = _environment_bool("WATERMARK_REWRITER_ENABLED")
+    for field, name in {
+        "base_url": "WATERMARK_REWRITER_BASE_URL",
+        "model": "WATERMARK_REWRITER_MODEL",
+        "api_key_env": "WATERMARK_REWRITER_API_KEY_ENV",
+    }.items():
+        if _has_environment(name):
+            rewriter[field] = os.environ[name]
+    for field, name, cast in (
+        ("temperature", "WATERMARK_REWRITER_TEMPERATURE", float),
+        ("max_tokens", "WATERMARK_REWRITER_MAX_TOKENS", int),
+        ("timeout_seconds", "WATERMARK_REWRITER_TIMEOUT_SECONDS", float),
+        ("max_rounds", "WATERMARK_MAX_ROUNDS", int),
+        ("top_k_sentences", "WATERMARK_TOP_K_SENTENCES", int),
+        ("candidates_per_sentence", "WATERMARK_CANDIDATES_PER_SENTENCE", int),
+    ):
+        if _has_environment(name):
+            rewriter[field] = cast(os.environ[name])
+    result["rewriter"] = rewriter
+    return result
+
+
 def _validate_semantic_section(section: Mapping[str, Any]) -> None:
     _required_text(section, "watermark_message")
     message = str(section["watermark_message"])
     if any(bit not in "01" for bit in message):
         raise ValueError("watermark_message must contain only '0' and '1'")
+    if _has_environment("WATERMARK_BIT_LENGTH"):
+        expected_length = int(os.environ["WATERMARK_BIT_LENGTH"])
+        if len(message) != expected_length:
+            raise ValueError(
+                "WATERMARK_MESSAGE length must equal WATERMARK_BIT_LENGTH "
+                f"({len(message)} != {expected_length})"
+            )
     for name in ("key_secret", "key_query", "key_response"):
         _required_text(section, name)
     _positive_integer(section.get("code_modulus"), "code_modulus")
@@ -292,7 +379,7 @@ def _validate_semantic_section(section: Mapping[str, Any]) -> None:
     _required_text(section, "response_field")
     if not isinstance(section.get("reject_overlong_response_spans", False), bool):
         raise ValueError("reject_overlong_response_spans must be a boolean")
-    signs = str(section.get("target_signs", TARGET_SIGNS))
+    signs = _required_text(section, "target_signs")
     if not 1 <= len(signs) <= 256 or any(sign not in "+-" for sign in signs):
         raise ValueError("target_signs must contain 1 to 256 '+'/'-' characters")
     margin = section.get("min_margin")
@@ -375,7 +462,7 @@ def _evaluate(
         key_query=str(section["key_query"]),
         key_response=str(section["key_response"]),
         code_modulus=int(section["code_modulus"]),
-        target_signs=str(section.get("target_signs", TARGET_SIGNS)),
+        target_signs=_required_text(section, "target_signs"),
         min_margin=_optional_float(section.get("min_margin")),
     )
 
@@ -708,7 +795,7 @@ def _write_semantic_report(
     *,
     workflow: str,
 ) -> None:
-    target_signs = str(section.get("target_signs", TARGET_SIGNS))
+    target_signs = _required_text(section, "target_signs")
     summary = summarize(results, modulus=1 << len(target_signs))
     if workflow == "watermark":
         accepted_count = sum(

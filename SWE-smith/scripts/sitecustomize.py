@@ -36,6 +36,28 @@ if os.environ.get("SWEGYM_SPARSE_LOGITS") == "1":
         logits_to_keep=0,
         **kwargs,
     ):
+        if (
+            os.environ.get("SWEGYM_STRIP_SINGLE_SEQUENCE_PADDING") == "1"
+            and attention_mask is not None
+            and getattr(attention_mask, "ndim", None) == 2
+            and attention_mask.shape[0] == 1
+        ):
+            valid_length = int(attention_mask[0].bool().sum().item())
+            total_length = int(attention_mask.shape[1])
+            if (
+                0 < valid_length <= total_length
+                and bool(attention_mask[0, :valid_length].bool().all())
+                and not bool(attention_mask[0, valid_length:].bool().any())
+            ):
+                if input_ids is not None:
+                    input_ids = input_ids[:, :valid_length]
+                if inputs_embeds is not None:
+                    inputs_embeds = inputs_embeds[:, :valid_length]
+                if labels is not None:
+                    labels = labels[:, :valid_length]
+                if position_ids is not None and getattr(position_ids, "ndim", None) == 2:
+                    position_ids = position_ids[:, :valid_length]
+                attention_mask = None
         if labels is None:
             return original_qwen3_forward(
                 self,
@@ -161,3 +183,20 @@ if os.environ.get("SWEGYM_SANITIZE_LORA_GRADS") == "1":
         return loss
 
     CustomSeq2SeqTrainer.training_step = training_step_with_finite_lora_grads
+
+
+if os.environ.get("SWEGYM_SAVE_ACTIVATIONS_ON_CPU") == "1":
+    import torch
+    from llamafactory.train.sft.trainer import CustomSeq2SeqTrainer
+
+    original_training_step_for_cpu_offload = CustomSeq2SeqTrainer.training_step
+
+    def training_step_with_cpu_activation_offload(
+        self, model, inputs, num_items_in_batch=None
+    ):
+        with torch.autograd.graph.save_on_cpu(pin_memory=True):
+            return original_training_step_for_cpu_offload(
+                self, model, inputs, num_items_in_batch
+            )
+
+    CustomSeq2SeqTrainer.training_step = training_step_with_cpu_activation_offload

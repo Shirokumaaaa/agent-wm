@@ -1,23 +1,21 @@
-model_name_or_path: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/model
-adapter_name_or_path: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/sft-491-qwen3-coder-lora-2ep-v8
+model_name_or_path: ${SWEGYM_MODEL_DIR}
 trust_remote_code: true
 flash_attn: sdpa
-use_cache: false
-quantization_method: bnb
-quantization_bit: 4
-quantization_type: nf4
-double_quantization: true
 
 stage: sft
 do_train: true
 finetuning_type: lora
+quantization_method: bnb
+quantization_bit: 4
+quantization_type: nf4
+double_quantization: true
 lora_target: q_proj,k_proj,v_proj,o_proj
 lora_rank: 16
 lora_alpha: 32
 lora_dropout: 0.05
 
-dataset: swegym_491_qwen3_coder
-dataset_dir: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/sft-491-symbol164-v1/llamafactory
+dataset: ${SWEGYM_SFT_DATASET_NAME}
+dataset_dir: ${SWEGYM_SFT_DATASET_DIR}
 template: qwen3_nothink
 cutoff_len: 77824
 train_on_prompt: false
@@ -27,8 +25,9 @@ preprocessing_num_workers: 4
 dataloader_num_workers: 1
 overwrite_cache: false
 
-output_dir: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/sft-491-qwen3-coder-qlora-3ep-cont-v1
+output_dir: ${SWEGYM_TRAIN_OUTPUT_DIR}
 overwrite_output_dir: false
+resume_from_checkpoint: ${SWEGYM_TRAIN_RESUME_FROM_CHECKPOINT}
 logging_strategy: steps
 logging_steps: 1
 logging_first_step: true
@@ -41,8 +40,8 @@ report_to: none
 
 per_device_train_batch_size: 1
 gradient_accumulation_steps: 2
-num_train_epochs: 3.0
-learning_rate: 3.0e-5
+num_train_epochs: 2.0
+learning_rate: 1.0e-4
 lr_scheduler_type: cosine
 warmup_steps: 15
 weight_decay: 0.0
@@ -51,7 +50,7 @@ optim: adamw_torch
 bf16: true
 tf32: true
 gradient_checkpointing: true
-use_reentrant_gc: false
+use_reentrant_gc: true
 seed: 42
 data_seed: 42
 ddp_timeout: 180000000

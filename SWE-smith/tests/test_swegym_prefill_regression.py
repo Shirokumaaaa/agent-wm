@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ sys.path.insert(0, str(SCRIPTS))
 from swegym_prefill_regression import (  # noqa: E402
     FINAL_INSTRUCTION,
     build_prefill_messages,
+    request_once,
     validate_candidate,
 )
 
@@ -52,3 +54,37 @@ def test_invalid_target_position_is_rejected():
     row["response_span"]["message_index"] = 0
     with pytest.raises(ValueError, match="invalid response span"):
         validate_candidate(row, 1)
+
+
+def test_prefill_request_omits_tool_choice_without_tools(monkeypatch):
+    captured = []
+
+    class DummyResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return b'{"choices":[{"message":{"content":"ok"}}]}'
+
+    def fake_urlopen(request, timeout):
+        captured.append(json.loads(request.data))
+        return DummyResponse()
+
+    monkeypatch.setattr(
+        "swegym_prefill_regression.urllib.request.urlopen",
+        fake_urlopen,
+    )
+    request_once(
+        endpoint="https://example.invalid/v1/chat/completions",
+        model="test-model",
+        api_key="test-key",
+        messages=[{"role": "user", "content": "Return a final response."}],
+        temperature=0.0,
+        max_tokens=32,
+        timeout=10.0,
+    )
+    assert "tool_choice" not in captured[0]
+    assert "tools" not in captured[0]

@@ -1,5 +1,6 @@
 import json
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -7,11 +8,26 @@ import pyarrow.parquet as parquet
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PILOT = ROOT.parent / "artifacts/swegym-qwen3-coder-30b-pilot"
-RUN = PILOT / "regression-164-e2e-v1"
-REPLACEMENTS = PILOT / "sft-491-symbol164-v1/replacements.jsonl"
-DATASET = PILOT / "sft-491-symbol164-v1/train.parquet"
-TASK_INDEX = PILOT / "data/swegym-task-index.parquet"
+WATERMARK_SRC = ROOT / "watermark-pipeline/src"
+if str(WATERMARK_SRC) not in sys.path:
+    sys.path.insert(0, str(WATERMARK_SRC))
+
+from watermark_pipeline.core.runtime_config import (  # noqa: E402
+    env_float,
+    env_int,
+    env_relpath,
+    env_text,
+    load_repo_env,
+)
+
+
+load_repo_env()
+RUN = env_relpath("SWEGYM_REGRESSION_RUN_DIR")
+REPLACEMENTS = env_relpath("SWEGYM_REPLACEMENTS_FILE")
+DATASET = env_relpath("SWEGYM_WATERMARKED_TRAINING_SOURCE")
+TASK_INDEX = env_relpath("SWEGYM_TASK_INDEX_FILE")
+BASE_MODEL = env_relpath("SWEGYM_MODEL_DIR")
+ADAPTER = env_relpath("SWEGYM_ADAPTER_DIR")
 PROBLEM_PATTERN = re.compile(r"<pr_description>\s*(.*?)\s*</pr_description>", re.DOTALL)
 
 
@@ -108,15 +124,15 @@ def main():
         "run_id": "swegym-watermark-regression-164-e2e-v1",
         "sample_count": len(samples),
         "unique_task_count": len({row["instance_id"] for row in samples}),
-        "base_model": str(PILOT / "model"),
-        "adapter": str(PILOT / "sft-491-qwen3-coder-lora-2ep-v8"),
-        "key_file": str(PILOT / "continuation-input-100-v1/deepseek-batch-01/watermark-keys.json"),
+        "base_model": str(BASE_MODEL),
+        "adapter": str(ADAPTER),
+        "key_file": "env:WATERMARK_KEY_SECRET,WATERMARK_KEY_QUERY,WATERMARK_KEY_RESPONSE",
         "watermark": {
-            "message": "01010101",
-            "code_modulus": 256,
-            "target_signs": "+-",
-            "minimum_margin": 0.02,
-            "embedding_model": "BAAI/bge-small-en-v1.5",
+            "message": env_text("WATERMARK_MESSAGE"),
+            "code_modulus": env_int("WATERMARK_CODE_MODULUS"),
+            "target_signs": env_text("WATERMARK_TARGET_SIGNS"),
+            "minimum_margin": env_float("WATERMARK_MIN_MARGIN"),
+            "embedding_model": env_text("WATERMARK_EMBEDDING_MODEL"),
             "embedding_dimension": 384,
             "embedding_max_tokens": 512,
         },

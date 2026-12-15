@@ -6,12 +6,12 @@
 
 random_delay_multiplier: 1.0
 num_workers: 5
-output_dir: /mnt/sda/kei/agent-wm/SWE-agent/trajectories/kei/swesmith_markupsafe_deepseek_flash
-env_var_path: /mnt/sda/kei/agent-wm/.env
+output_dir: trajectories/kei/swesmith_markupsafe_deepseek_flash
+env_var_path: ../.env
 
 instances:
   type: swesmith
-  path: /mnt/sda/kei/agent-wm/SWE-smith/logs/task_insts/pallets__markupsafe.620c06c9_batch5__ig_static.json
+  path: ../SWE-smith/logs/task_insts/pallets__markupsafe.620c06c9_batch5__ig_static.json
   shuffle: false
   deployment:
     type: docker

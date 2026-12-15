@@ -13,73 +13,101 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
-from response_harness import extract_detection_response, generate_final_response, load_env_file
+from response_harness import extract_detection_response, generate_final_response
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PILOT = ROOT.parent / "artifacts/swegym-qwen3-coder-30b-pilot"
-RUN_ID = os.environ.get("SWEGYM_REGRESSION_RUN_ID", "swegym-watermark-regression-164-e2e-v1")
-RUN = Path(os.environ.get("SWEGYM_REGRESSION_RUN", str(PILOT / "regression-164-e2e-v1"))).expanduser().resolve()
+WATERMARK_SRC = ROOT / "watermark-pipeline/src"
+if str(WATERMARK_SRC) not in sys.path:
+    sys.path.insert(0, str(WATERMARK_SRC))
+
+from watermark_pipeline.core.runtime_config import (  # noqa: E402
+    env_bool,
+    env_float,
+    env_int,
+    env_relpath,
+    env_text,
+    load_repo_env,
+    require_env,
+)
+
+
+load_repo_env(ROOT / ".env")
+RUN_ID = env_text("SWEGYM_REGRESSION_RUN_ID")
+RUN = env_relpath("SWEGYM_REGRESSION_RUN_DIR")
 SWE_AGENT = ROOT / "SWE-agent"
 SWE_AGENT_CLI = ROOT / ".venv/bin/sweagent"
-BASE_MODEL = PILOT / "model"
-ADAPTER = Path(os.environ.get("SWEGYM_ADAPTER", str(PILOT / "sft-491-qwen3-coder-lora-2ep-v8"))).expanduser().resolve()
-VLLM_RUNTIME = ROOT.parent / "swesmith-local/envs/vllm"
-VLLM_OVERLAY = ROOT.parent / "swesmith-local/envs/vllm-cu129-overlay"
+BASE_MODEL = env_relpath("SWEGYM_MODEL_DIR")
+ADAPTER = env_relpath("SWEGYM_ADAPTER_DIR")
+VLLM_RUNTIME = env_relpath("SWEGYM_VLLM_RUNTIME_DIR")
+VLLM_OVERLAY = env_relpath("SWEGYM_VLLM_OVERLAY_DIR")
 VLLM = VLLM_RUNTIME / "bin/vllm"
-HF_HOME = ROOT.parent / "cache/huggingface"
-BASE_ALIAS = "qwen3-coder-30b-h100"
-ADAPTER_ALIAS = "qwen3-coder-30b-h100-watermarked"
-API_BASE = "http://127.0.0.1:8012/v1"
-API_KEY = "EMPTY"
-RESPONSE_HARNESS_MODE = os.environ.get("SWEGYM_RESPONSE_HARNESS_MODE", "legacy").strip().lower()
+HF_HOME = env_relpath("HF_HOME")
+BASE_ALIAS = env_text("SWEGYM_BASE_MODEL_ALIAS")
+ADAPTER_ALIAS = env_text("SWEGYM_ADAPTER_MODEL_ALIAS")
+API_BASE = env_text("SWEGYM_VLLM_API_BASE")
+API_KEY = env_text("SWEGYM_QWEN_API_KEY")
+VLLM_HOST = env_text("SWEGYM_VLLM_HOST")
+VLLM_PORT = env_int("SWEGYM_VLLM_PORT")
+RESPONSE_HARNESS_MODE = env_text("SWEGYM_RESPONSE_HARNESS_MODE").strip().lower()
 if RESPONSE_HARNESS_MODE not in {"legacy", "completion"}:
     raise ValueError("SWEGYM_RESPONSE_HARNESS_MODE must be 'legacy' or 'completion'")
-if RESPONSE_HARNESS_MODE == "completion":
-    load_env_file(ROOT / ".env")
-FINAL_RESPONSE_ENDPOINT = os.environ.get(
-    "SWEGYM_FINAL_RESPONSE_ENDPOINT", API_BASE.rstrip("/") + "/chat/completions"
+FINAL_RESPONSE_ENDPOINT = env_text("SWEGYM_FINAL_RESPONSE_ENDPOINT")
+FINAL_RESPONSE_MODEL = env_text("SWEGYM_FINAL_RESPONSE_MODEL")
+FINAL_RESPONSE_API_KEY_ENV = env_text("SWEGYM_FINAL_RESPONSE_API_KEY_ENV")
+FINAL_RESPONSE_API_KEY_VALUE = (
+    API_KEY if FINAL_RESPONSE_ENDPOINT.startswith(API_BASE) else ""
 )
-FINAL_RESPONSE_MODEL = os.environ.get("SWEGYM_FINAL_RESPONSE_MODEL", "")
-FINAL_RESPONSE_API_KEY_ENV = os.environ.get("SWEGYM_FINAL_RESPONSE_API_KEY_ENV", "")
-FINAL_RESPONSE_API_KEY_VALUE = os.environ.get(
-    "SWEGYM_FINAL_RESPONSE_API_KEY", API_KEY if FINAL_RESPONSE_ENDPOINT.startswith(API_BASE) else ""
-)
-FINAL_RESPONSE_MAX_TOKENS = int(os.environ.get("SWEGYM_FINAL_RESPONSE_MAX_TOKENS", "1200"))
-FINAL_RESPONSE_ATTEMPTS = max(1, int(os.environ.get("SWEGYM_FINAL_RESPONSE_ATTEMPTS", "2")))
-DETECTION_ALLOW_FALLBACK = os.environ.get("SWEGYM_DETECTION_ALLOW_FALLBACK", "1").strip().lower() in {
-    "1",
-    "true",
-    "yes",
-}
+FINAL_RESPONSE_MAX_TOKENS = env_int("SWEGYM_FINAL_RESPONSE_MAX_TOKENS")
+FINAL_RESPONSE_ATTEMPTS = max(1, env_int("SWEGYM_FINAL_RESPONSE_ATTEMPTS"))
+DETECTION_ALLOW_FALLBACK = env_bool("SWEGYM_DETECTION_ALLOW_FALLBACK")
 EVALUATIONS = RUN / "evaluations.jsonl"
 CONTROL = RUN / "dataset-control.jsonl"
 STATE = RUN / "state.json"
 LOGS = RUN / "logs"
 AGENT_VENV = ROOT / ".venv"
-HOST_WHEELHOUSE = Path("/tmp/swegym-offline-wheelhouse")
+HOST_WHEELHOUSE = env_relpath("SWEGYM_HOST_WHEELHOUSE")
 OFFLINE_WHEELHOUSE = RUN / "offline-wheelhouse"
 CONTAINER_BOOTSTRAP = RUN / "container-bootstrap"
-GPU_FREE_THRESHOLD_MIB = int(os.environ.get("SWEGYM_GPU_FREE_THRESHOLD_MIB", "70000"))
-GPU_COUNT = int(os.environ.get("SWEGYM_GPU_COUNT", "1"))
+GPU_FREE_THRESHOLD_MIB = env_int("SWEGYM_GPU_FREE_THRESHOLD_MIB")
+GPU_COUNT = env_int("SWEGYM_GPU_COUNT")
 GPU_INDEX = int(os.environ["SWEGYM_GPU_INDEX"]) if os.environ.get("SWEGYM_GPU_INDEX") is not None else None
-GPU_WAIT_SECONDS = int(os.environ.get("SWEGYM_GPU_WAIT_SECONDS", "30"))
-PROXY_WAIT_SECONDS = max(5, int(os.environ.get("SWEGYM_PROXY_WAIT_SECONDS", "30")))
-IMAGE_BATCH_SIZE = max(1, int(os.environ.get("SWEGYM_IMAGE_BATCH_SIZE", "4")))
-IMAGE_PULL_ATTEMPTS = max(1, int(os.environ.get("SWEGYM_IMAGE_PULL_ATTEMPTS", "3")))
+GPU_WAIT_SECONDS = env_int("SWEGYM_GPU_WAIT_SECONDS")
+PROXY_WAIT_SECONDS = max(5, env_int("SWEGYM_PROXY_WAIT_SECONDS"))
+IMAGE_BATCH_SIZE = max(1, env_int("SWEGYM_IMAGE_BATCH_SIZE"))
+IMAGE_PULL_ATTEMPTS = max(1, env_int("SWEGYM_IMAGE_PULL_ATTEMPTS"))
 SKIP_IMAGE_NAMES = {name.strip() for name in os.environ.get("SWEGYM_SKIP_IMAGE_NAMES", "").split(",") if name.strip()}
 SKIP_IMAGE_PREFIXES = {prefix.strip() for prefix in os.environ.get("SWEGYM_SKIP_IMAGE_PREFIXES", "").split(",") if prefix.strip()}
-CACHE_ONLY_IMAGES = os.environ.get("SWEGYM_CACHE_ONLY_IMAGES", "0").strip().lower() in {"1", "true", "yes"}
-IMAGE_PULL_RETRY_SECONDS = max(1.0, float(os.environ.get("SWEGYM_IMAGE_PULL_RETRY_SECONDS", "5")))
-IMAGE_PULL_TIMEOUT_SECONDS = max(60, int(os.environ.get("SWEGYM_IMAGE_PULL_TIMEOUT_SECONDS", "900")))
-MODEL_START_TIMEOUT = int(os.environ.get("SWEGYM_MODEL_START_TIMEOUT", "900"))
-POLL_SECONDS = int(os.environ.get("SWEGYM_POLL_SECONDS", "5"))
-GPU_MEMORY_UTILIZATION = float(os.environ.get("SWEGYM_GPU_MEMORY_UTILIZATION", "0.96"))
-KV_CACHE_DTYPE = os.environ.get("SWEGYM_KV_CACHE_DTYPE", "fp8")
-MESSAGE = "01010101"
-TARGET_SIGNS = "+-"
-MIN_MARGIN = 0.02
-MODULUS = 256
+CACHE_ONLY_IMAGES = env_bool("SWEGYM_CACHE_ONLY_IMAGES")
+IMAGE_PULL_RETRY_SECONDS = max(1.0, env_float("SWEGYM_IMAGE_PULL_RETRY_SECONDS"))
+IMAGE_PULL_TIMEOUT_SECONDS = max(60, env_int("SWEGYM_IMAGE_PULL_TIMEOUT_SECONDS"))
+MODEL_START_TIMEOUT = env_int("SWEGYM_MODEL_START_TIMEOUT")
+POLL_SECONDS = env_int("SWEGYM_POLL_SECONDS")
+GPU_MEMORY_UTILIZATION = env_float("SWEGYM_GPU_MEMORY_UTILIZATION")
+KV_CACHE_DTYPE = env_text("SWEGYM_KV_CACHE_DTYPE")
+VLLM_DTYPE = env_text("SWEGYM_VLLM_DTYPE")
+VLLM_MAX_MODEL_LEN = env_int("SWEGYM_VLLM_MAX_MODEL_LEN")
+VLLM_MAX_NUM_SEQS = env_int("SWEGYM_VLLM_MAX_NUM_SEQS")
+VLLM_LORA_RANK = env_int("SWEGYM_VLLM_LORA_RANK")
+VLLM_TOOL_CALL_PARSER = env_text("SWEGYM_VLLM_TOOL_CALL_PARSER")
+VLLM_USE_FLASHINFER_SAMPLER = env_bool("SWEGYM_VLLM_USE_FLASHINFER_SAMPLER")
+AGENT_TEMPERATURE = env_float("SWEGYM_AGENT_TEMPERATURE")
+AGENT_TOP_P = env_float("SWEGYM_AGENT_TOP_P")
+AGENT_PER_INSTANCE_CALL_LIMIT = env_int("SWEGYM_AGENT_PER_INSTANCE_CALL_LIMIT")
+AGENT_MAX_OUTPUT_TOKENS = env_int("SWEGYM_AGENT_MAX_OUTPUT_TOKENS")
+AGENT_MAX_INPUT_TOKENS = env_int("SWEGYM_AGENT_MAX_INPUT_TOKENS")
+AGENT_PER_INSTANCE_COST_LIMIT = env_float("SWEGYM_AGENT_PER_INSTANCE_COST_LIMIT")
+AGENT_TOTAL_COST_LIMIT = env_float("SWEGYM_AGENT_TOTAL_COST_LIMIT")
+AGENT_NUM_WORKERS = env_int("SWEGYM_AGENT_NUM_WORKERS")
+AGENT_RANDOM_DELAY_MULTIPLIER = env_float("SWEGYM_AGENT_RANDOM_DELAY_MULTIPLIER")
+AGENT_PROGRESS_BAR = env_bool("SWEGYM_AGENT_PROGRESS_BAR")
+MESSAGE = env_text("WATERMARK_MESSAGE")
+WATERMARK_BIT_LENGTH = env_int("WATERMARK_BIT_LENGTH")
+if len(MESSAGE) != WATERMARK_BIT_LENGTH or any(bit not in "01" for bit in MESSAGE):
+    raise ValueError("WATERMARK_MESSAGE must contain WATERMARK_BIT_LENGTH binary digits")
+TARGET_SIGNS = env_text("WATERMARK_TARGET_SIGNS")
+MIN_MARGIN = env_float("WATERMARK_MIN_MARGIN")
+MODULUS = env_int("WATERMARK_CODE_MODULUS")
 
 os.environ.setdefault("HF_HOME", str(HF_HOME))
 os.environ.setdefault("HF_HUB_CACHE", str(HF_HOME / "hub"))
@@ -89,7 +117,6 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
-sys.path.insert(0, str(ROOT / "watermark-pipeline/src"))
 
 
 def utc_now():
@@ -380,20 +407,16 @@ def load_samples():
 
 
 def load_sample_keys(samples):
-    manifest = read_json(RUN / "manifest.json", {}) or {}
-    path = Path(manifest.get("key_file", ""))
-    data = read_json(path)
-    if not isinstance(data, dict) or not all(data.get(key) for key in ("key_secret", "key_query", "key_response")):
-        raise RuntimeError("The canonical watermark key file is incomplete")
-    signature = tuple(data[name] for name in ("key_secret", "key_query", "key_response"))
-    source_files = list(PILOT.rglob("watermark-keys.json"))
-    for source_path in source_files:
-        source = read_json(source_path)
-        if isinstance(source, dict) and all(source.get(name) for name in ("key_secret", "key_query", "key_response")):
-            if tuple(source[name] for name in ("key_secret", "key_query", "key_response")) != signature:
-                raise RuntimeError(f"Watermark-key mismatch in source file {source_path}")
+    data = {
+        "key_secret": require_env("WATERMARK_KEY_SECRET"),
+        "key_query": require_env("WATERMARK_KEY_QUERY"),
+        "key_response": require_env("WATERMARK_KEY_RESPONSE"),
+    }
     values = {str(sample["batch"]): data for sample in samples}
-    paths = {str(sample["batch"]): str(path) for sample in samples}
+    paths = {
+        str(sample["batch"]): "env:WATERMARK_KEY_SECRET,WATERMARK_KEY_QUERY,WATERMARK_KEY_RESPONSE"
+        for sample in samples
+    }
     return values, paths
 
 
@@ -532,9 +555,12 @@ def wait_for_gpus(samples):
 
 def vllm_environment(gpu_ids):
     env = os.environ.copy()
-    cuda_lib = VLLM_RUNTIME / "lib/python3.12/site-packages/nvidia"
-    components = ("cuda_runtime", "cuda_nvrtc", "cublas", "cufft", "cuda_cupti", "nvjitlink", "cusparse", "cudnn", "nccl")
-    cuda_paths = [str(cuda_lib / component / "lib") for component in components]
+    cuda_roots = sorted((VLLM_RUNTIME / "lib").glob("python*/site-packages/nvidia"))
+    cuda_paths = [
+        str(library_dir)
+        for cuda_root in cuda_roots
+        for library_dir in sorted(cuda_root.glob("*/lib"))
+    ]
     env["LD_LIBRARY_PATH"] = ":".join(cuda_paths + ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else []))
     env["PYTHONPATH"] = ":".join([str(VLLM_OVERLAY)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
     env["PATH"] = str(VLLM_RUNTIME / "bin") + ":" + env.get("PATH", "")
@@ -542,7 +568,7 @@ def vllm_environment(gpu_ids):
     env["HF_HOME"] = str(HF_HOME)
     env["HF_HUB_OFFLINE"] = "1"
     env["TRANSFORMERS_OFFLINE"] = "1"
-    env["VLLM_USE_FLASHINFER_SAMPLER"] = "0"
+    env["VLLM_USE_FLASHINFER_SAMPLER"] = "1" if VLLM_USE_FLASHINFER_SAMPLER else "0"
     return env
 
 
@@ -561,14 +587,14 @@ def start_model_server(gpu_ids, samples, batch_number):
     server_log = LOGS / f"vllm-server-batch-{batch_number:03d}.log"
     command = [
         str(VLLM), "serve", str(BASE_MODEL),
-        "--host", "127.0.0.1", "--port", "8012", "--api-key", API_KEY,
+        "--host", VLLM_HOST, "--port", str(VLLM_PORT), "--api-key", API_KEY,
         "--served-model-name", BASE_ALIAS,
-        "--dtype", "bfloat16", "--tensor-parallel-size", str(len(gpu_ids)), "--gpu-memory-utilization", str(GPU_MEMORY_UTILIZATION),
-        "--max-model-len", "262144", "--max-num-seqs", "1",
+        "--dtype", VLLM_DTYPE, "--tensor-parallel-size", str(len(gpu_ids)), "--gpu-memory-utilization", str(GPU_MEMORY_UTILIZATION),
+        "--max-model-len", str(VLLM_MAX_MODEL_LEN), "--max-num-seqs", str(VLLM_MAX_NUM_SEQS),
         "--kv-cache-dtype", KV_CACHE_DTYPE,
-        "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder",
+        "--enable-auto-tool-choice", "--tool-call-parser", VLLM_TOOL_CALL_PARSER,
         "--chat-template", str(ADAPTER / "chat_template.jinja"),
-        "--enable-lora", "--lora-modules", f"{ADAPTER_ALIAS}={ADAPTER}", "--max-lora-rank", "16",
+        "--enable-lora", "--lora-modules", f"{ADAPTER_ALIAS}={ADAPTER}", "--max-lora-rank", str(VLLM_LORA_RANK),
     ]
     env = vllm_environment(gpu_ids)
     with server_log.open("w", encoding="utf-8") as log_handle:
@@ -737,22 +763,22 @@ def model_config(model, one_instance_path, output_dir):
                 "name": model_name,
                 "api_base": API_BASE,
                 "api_key": API_KEY,
-                "temperature": 0.0,
-                "top_p": 1.0,
-                "per_instance_cost_limit": 0.0,
-                "total_cost_limit": 0.0,
-                "per_instance_call_limit": 20,
-                "max_input_tokens": 0,
-                "max_output_tokens": 2048,
-                "completion_kwargs": {"max_tokens": 2048},
+                "temperature": AGENT_TEMPERATURE,
+                "top_p": AGENT_TOP_P,
+                "per_instance_cost_limit": AGENT_PER_INSTANCE_COST_LIMIT,
+                "total_cost_limit": AGENT_TOTAL_COST_LIMIT,
+                "per_instance_call_limit": AGENT_PER_INSTANCE_CALL_LIMIT,
+                "max_input_tokens": AGENT_MAX_INPUT_TOKENS,
+                "max_output_tokens": AGENT_MAX_OUTPUT_TOKENS,
+                "completion_kwargs": {"max_tokens": AGENT_MAX_OUTPUT_TOKENS},
             },
         },
         "output_dir": str(output_dir),
         "raise_exceptions": False,
         "redo_existing": False,
-        "num_workers": 1,
-        "random_delay_multiplier": 0.0,
-        "progress_bar": False,
+        "num_workers": AGENT_NUM_WORKERS,
+        "random_delay_multiplier": AGENT_RANDOM_DELAY_MULTIPLIER,
+        "progress_bar": AGENT_PROGRESS_BAR,
     }
 
 
@@ -898,7 +924,6 @@ def run_one_model(samples, sample, model, encoder, keys, pull, cleanup):
     command = [
         str(SWE_AGENT_CLI), "run-batch",
         "--config", str(SWE_AGENT / "config/default.yaml"),
-        "--config", str(SWE_AGENT / "config/swegym_qwen3_coder_h100.yaml"),
         "--config", str(config_path),
     ]
     started = time.monotonic()

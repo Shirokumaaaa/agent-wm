@@ -8,6 +8,8 @@ from typing import Any
 
 import numpy as np
 
+from ..runtime_config import resolve_repo_path
+
 
 DEFAULT_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 EMBEDDING_DIMENSION = 384
@@ -117,12 +119,15 @@ class BGEEncoder:
                             "fastembed backend requested but fastembed is not installed"
                         ) from None
                 else:
+                    cache_value = os.environ.get("WATERMARK_FASTEMBED_CACHE")
+                    cache_dir = (
+                        str(resolve_repo_path(cache_value))
+                        if cache_value
+                        else str(Path.home() / ".cache" / "fastembed")
+                    )
                     fastembed_options = {
                         "model_name": self.model_name,
-                        "cache_dir": os.environ.get(
-                            "WATERMARK_FASTEMBED_CACHE",
-                            str(Path.home() / ".cache" / "fastembed"),
-                        ),
+                        "cache_dir": cache_dir,
                         "providers": ["CPUExecutionProvider"],
                     }
                     if self.threads is not None:

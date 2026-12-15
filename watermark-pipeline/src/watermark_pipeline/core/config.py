@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import tomllib
 from collections.abc import Mapping
@@ -10,11 +11,30 @@ from typing import Any
 
 
 _SAFE_ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_ENV_REFERENCE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def load_config(path: Path) -> dict[str, Any]:
     with path.open("rb") as stream:
-        return tomllib.load(stream)
+        config = tomllib.load(stream)
+    return _expand_environment(config)
+
+
+def _expand_environment(value: Any) -> Any:
+    if isinstance(value, str):
+        def replace(match: re.Match[str]) -> str:
+            name = match.group(1)
+            replacement = os.environ.get(name)
+            if replacement is None:
+                raise ValueError(f"configuration references unset environment variable {name}")
+            return replacement
+
+        return _ENV_REFERENCE.sub(replace, value)
+    if isinstance(value, list):
+        return [_expand_environment(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _expand_environment(item) for key, item in value.items()}
+    return value
 
 
 def validate_config(config: Mapping[str, Any], *, mode: str = "run") -> None:

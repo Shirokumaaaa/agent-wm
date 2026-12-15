@@ -13,8 +13,6 @@ import numpy as np
 from .hashing import hash_to_int
 
 
-PLANE_COUNT = 2
-TARGET_SIGNS = "+-"
 EMBEDDING_DIMENSION = 384
 
 
@@ -86,6 +84,7 @@ def derive_plane_seed(
     plane_index: int,
     key_response: str,
     code_modulus: int,
+    salt: int | None = None,
 ) -> int:
     """Derive an integer NumPy seed from the code and one-byte plane index."""
     _validate_key(key_response, "key_response")
@@ -104,6 +103,10 @@ def derive_plane_seed(
     code_width = max(1, ((code_modulus - 1).bit_length() + 7) // 8)
     message = encoded_code.to_bytes(code_width, byteorder="big", signed=False)
     message += plane_index.to_bytes(1, byteorder="big", signed=False)
+    if salt is not None:
+        if isinstance(salt, bool) or not isinstance(salt, int) or not 0 <= salt < 2**64:
+            raise ValueError("salt must be an integer in [0, 2**64) or None")
+        message += salt.to_bytes(8, byteorder="big", signed=False)
     digest = hmac.new(
         key_response.encode("utf-8"), message, hashlib.sha256
     ).digest()
@@ -114,8 +117,10 @@ def derive_plane_normals(
     encoded_code: int,
     key_response: str,
     code_modulus: int,
+    *,
+    plane_count: int,
     dimension: int = EMBEDDING_DIMENSION,
-    plane_count: int = PLANE_COUNT,
+    salt: int | None = None,
 ) -> np.ndarray:
     """Generate unit Gaussian normals with deterministic PCG64 seeds."""
     if isinstance(dimension, bool) or not isinstance(dimension, int) or dimension < 1:
@@ -129,7 +134,11 @@ def derive_plane_normals(
     normals: list[np.ndarray] = []
     for plane_index in range(plane_count):
         seed = derive_plane_seed(
-            encoded_code, plane_index, key_response, code_modulus
+            encoded_code,
+            plane_index,
+            key_response,
+            code_modulus,
+            salt=salt,
         )
         generator = np.random.Generator(np.random.PCG64(seed))
         vector = generator.standard_normal(dimension, dtype=np.float64)
@@ -148,7 +157,7 @@ def evaluate_response_embedding(
     key_query: str,
     key_response: str,
     code_modulus: int,
-    target_signs: str = TARGET_SIGNS,
+    target_signs: str,
     min_margin: float | None = None,
 ) -> HyperplaneEvaluation:
     """Compatibility wrapper for evaluating one response embedding."""
@@ -173,7 +182,7 @@ def evaluate_sentence_embeddings(
     key_query: str,
     key_response: str,
     code_modulus: int,
-    target_signs: str = TARGET_SIGNS,
+    target_signs: str,
     min_margin: float | None = None,
 ) -> HyperplaneEvaluation:
     """Evaluate the ordered signs of mean sentence projections."""

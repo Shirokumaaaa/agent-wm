@@ -6,11 +6,23 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[2]
+WATERMARK_SRC = ROOT / "watermark-pipeline/src"
+if str(WATERMARK_SRC) not in sys.path:
+    sys.path.insert(0, str(WATERMARK_SRC))
+
+from watermark_pipeline.core.runtime_config import (  # noqa: E402
+    build_chat_completion_payload,
+    load_repo_env,
+)
 
 
 FINAL_RESPONSE_SYSTEM = """You have finished working on a software engineering task.
@@ -31,24 +43,8 @@ CONTROL_PREFIXES = (
 
 
 def load_env_file(path: Path) -> None:
-    """Load simple KEY=VALUE lines without overwriting the process environment."""
-    if not path.is_file():
-        return
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("export "):
-            line = line[7:].strip()
-        if "=" not in line:
-            continue
-        name, value = line.split("=", 1)
-        name = name.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        if name and name not in os.environ:
-            os.environ[name] = value
+    """Load a KEY=VALUE file through the repository-wide configuration loader."""
+    load_repo_env(path)
 
 
 def clean_text(value: Any) -> str:
@@ -135,15 +131,13 @@ def generate_final_response(
         patch=patch,
         exit_status=exit_status,
     )
-    payload = {
-        "model": model,
-        "messages": messages,
-        "temperature": 0.0,
-        "max_tokens": max_tokens,
-        "tool_choice": "none",
-    }
-    if "api.deepseek.com" in endpoint:
-        payload["thinking"] = {"type": "disabled"}
+    payload = build_chat_completion_payload(
+        endpoint=endpoint,
+        model=model,
+        messages=messages,
+        temperature=0.0,
+        max_tokens=max_tokens,
+    )
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
     errors: list[str] = []

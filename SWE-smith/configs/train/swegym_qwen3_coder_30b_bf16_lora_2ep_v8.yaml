@@ -1,4 +1,4 @@
-model_name_or_path: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/model
+model_name_or_path: ${SWEGYM_MODEL_DIR}
 trust_remote_code: true
 flash_attn: sdpa
 use_cache: false
@@ -12,7 +12,7 @@ lora_alpha: 32
 lora_dropout: 0.05
 
 dataset: swegym_491_qwen3_coder
-dataset_dir: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/sft-491-symbol164-v1/llamafactory
+dataset_dir: ${SWEGYM_SFT_DATASET_DIR}
 template: qwen3_nothink
 cutoff_len: 77824
 train_on_prompt: false
@@ -22,9 +22,9 @@ preprocessing_num_workers: 4
 dataloader_num_workers: 1
 overwrite_cache: false
 
-output_dir: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/sft-491-qwen3-coder-lora-2ep-v8
+output_dir: ${SWEGYM_TRAIN_OUTPUT_DIR}
 overwrite_output_dir: false
-resume_from_checkpoint: /data1/home/cky/agentwm/artifacts/swegym-qwen3-coder-30b-pilot/sft-491-qwen3-coder-lora-2ep-v7/checkpoint-75
+resume_from_checkpoint: ${SWEGYM_TRAIN_RESUME_FROM_CHECKPOINT}
 logging_strategy: steps
 logging_steps: 1
 logging_first_step: true

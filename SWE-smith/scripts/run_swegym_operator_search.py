@@ -33,36 +33,41 @@ from watermark_pipeline.core.embeddings.bge import (
     MAX_SEQUENCE_LENGTH,
 )
 from watermark_pipeline.core.response_rewriter import OpenAICompatibleRewriter
+from watermark_pipeline.core.runtime_config import (
+    env_float,
+    env_int,
+    env_relpath,
+    env_text,
+    load_repo_env,
+    resolve_repo_path,
+)
 from watermark_pipeline.core.sentence_segmentation import split_response_sentences
 
 
-PILOT = ROOT.parent / "artifacts/swegym-qwen3-coder-30b-pilot"
-RUN_ID = os.environ.get("SWEGYM_OPERATOR_RUN_ID", "swegym-operator-search-36-v1")
-OUTPUT = Path(os.environ.get("SWEGYM_OPERATOR_OUTPUT", str(PILOT / "operator-search-36-v1")))
-PROMPT_VARIANT = os.environ.get("SWEGYM_OPERATOR_PROMPT_VARIANT", "conservative-operator-v1")
-CANDIDATES = PILOT / "prepared-v1/candidates.jsonl"
-REGRESSION_MANIFEST = PILOT / "regression-164-e2e-v1/manifest.json"
-KEYS_PATH = PILOT / "continuation-input-100-v1/deepseek-batch-01/watermark-keys.json"
-ENV_PATH = ROOT / ".env"
-HF_HOME = ROOT.parent / "cache/huggingface"
-TARGET_SIGNS = "+-"
-WATERMARK_MESSAGE = "01010101"
-CODE_MODULUS = 256
-GAMMA = 0.05
-INITIAL_CANDIDATES_PER_OPERATOR = 2
-CANDIDATES_PER_SELECTED_OPERATOR = 4
-MAX_ROUNDS = 4
-BEAM_WIDTH = 3
-UCB_BETA = 0.01
-EMA_ALPHA = 0.4
-GENERATOR_PROFILE = ROOT / "watermark-pipeline/configs/rewriters/deepseek-v41-flash.toml"
-JUDGE_PROFILE = ROOT / "watermark-pipeline/configs/rewriters/openai-gpt-41-mini.toml"
+load_repo_env()
+PILOT = env_relpath("SWEGYM_PILOT_DIR")
+RUN_ID = env_text("SWEGYM_OPERATOR_RUN_ID")
+OUTPUT = env_relpath("SWEGYM_OPERATOR_OUTPUT_DIR")
+PROMPT_VARIANT = env_text("SWEGYM_OPERATOR_PROMPT_VARIANT")
+CANDIDATES = env_relpath("SWEGYM_OPERATOR_CANDIDATES_FILE")
+HF_HOME = env_relpath("HF_HOME")
+TARGET_SIGNS = env_text("WATERMARK_TARGET_SIGNS")
+WATERMARK_MESSAGE = env_text("WATERMARK_MESSAGE")
+CODE_MODULUS = env_int("WATERMARK_CODE_MODULUS")
+EMBEDDING_MODEL = env_text("WATERMARK_EMBEDDING_MODEL")
+GAMMA = env_float("SWEGYM_OPERATOR_TARGET_MARGIN_GAMMA")
+INITIAL_CANDIDATES_PER_OPERATOR = env_int("SWEGYM_OPERATOR_INITIAL_CANDIDATES_PER_OPERATOR")
+CANDIDATES_PER_SELECTED_OPERATOR = env_int("SWEGYM_OPERATOR_CANDIDATES_PER_SELECTED_OPERATOR")
+MAX_ROUNDS = env_int("SWEGYM_OPERATOR_MAX_ROUNDS")
+BEAM_WIDTH = env_int("SWEGYM_OPERATOR_BEAM_WIDTH")
+UCB_BETA = env_float("SWEGYM_OPERATOR_UCB_BETA")
+EMA_ALPHA = env_float("SWEGYM_OPERATOR_EMA_ALPHA")
+GENERATOR_PROFILE = env_relpath("SWEGYM_OPERATOR_GENERATOR_PROFILE")
+JUDGE_PROFILE = env_relpath("SWEGYM_OPERATOR_JUDGE_PROFILE")
 BATCH_SOURCES = [
-    PILOT / "continuation-5-sam2-openai-v1",
-    PILOT / "continuation-5-sam2-openai-batch2-6empty-v1",
-    PILOT / "continuation-20-sam2-openai-6empty-v2",
-    *sorted((PILOT / "continuation-100-v1").glob("*/manifest.json")),
-    *sorted((PILOT / "continuation-200-v1").glob("*/manifest.json")),
+    resolve_repo_path(path.strip())
+    for path in os.environ.get("SWEGYM_OPERATOR_BATCH_SOURCES", "").split(",")
+    if path.strip()
 ]
 OPERATORS = {
     "O1": "Root Cause: emphasize the root cause already stated in the original response.",
@@ -111,28 +116,6 @@ def append_jsonl(path: Path, value: Any) -> None:
     with FILE_LOCK:
         with path.open("a", encoding="utf-8") as stream:
             stream.write(line)
-
-
-def load_env_file() -> None:
-    if not ENV_PATH.is_file():
-        return
-    for raw_line in ENV_PATH.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("export "):
-            line = line[7:].strip()
-        if "=" not in line:
-            continue
-        name, value = line.split("=", 1)
-        name = name.strip()
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        elif " #" in value:
-            value = value.split(" #", 1)[0].rstrip()
-        if name and name not in os.environ:
-            os.environ[name] = value
 
 
 def load_candidates() -> dict[str, dict[str, Any]]:
@@ -216,7 +199,6 @@ def safe_profile(profile: dict[str, Any]) -> dict[str, Any]:
 
 
 def initialize_manifest(generator: dict[str, Any], judge: dict[str, Any]) -> None:
-    regression = read_json(REGRESSION_MANIFEST)
     manifest = {
         "run_id": RUN_ID,
         "created_at": now(),
@@ -228,14 +210,14 @@ def initialize_manifest(generator: dict[str, Any], judge: dict[str, Any]) -> Non
         "watermark_message": WATERMARK_MESSAGE,
         "target_signs": TARGET_SIGNS,
         "code_modulus": CODE_MODULUS,
-        "key_file": regression["key_file"],
-        "key_source": "same three keys as the 164-task regression; key values are not duplicated in this run directory",
+        "key_file": "env:WATERMARK_KEY_SECRET,WATERMARK_KEY_QUERY,WATERMARK_KEY_RESPONSE",
+        "key_source": "repository .env; key values are not duplicated in this run directory",
         "plane_provenance": {
             "selection_source": "selected_index and encoded_code frozen in each prior miss result",
             "query_recomputation": "logged as a diagnostic only; it does not select or alter a plane",
             "resalting": False,
         },
-        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "embedding_model": EMBEDDING_MODEL,
         "embedding_dimension": EMBEDDING_DIMENSION,
         "embedding_max_tokens": MAX_SEQUENCE_LENGTH,
         "query_embedding": "full problem statement, BGE tokenizer truncation at 512 tokens",
@@ -275,11 +257,11 @@ def initialize_manifest(generator: dict[str, Any], judge: dict[str, Any]) -> Non
 
 
 def load_keys() -> dict[str, str]:
-    keys = read_json(KEYS_PATH)
-    required = {"key_secret", "key_query", "key_response"}
-    if set(keys) != required or any(not isinstance(keys[name], str) or not keys[name] for name in required):
-        raise ValueError("The frozen watermark key file does not have the expected three keys")
-    return keys
+    return {
+        "key_secret": env_text("WATERMARK_KEY_SECRET"),
+        "key_query": env_text("WATERMARK_KEY_QUERY"),
+        "key_response": env_text("WATERMARK_KEY_RESPONSE"),
+    }
 
 
 def prepare_task(row: dict[str, Any], keys: dict[str, str], encoder: BGEEncoder) -> dict[str, Any]:
@@ -1133,7 +1115,6 @@ def main() -> None:
     os.environ["HF_HUB_CACHE"] = str(HF_HOME / "hub")
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    load_env_file()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     inputs = freeze_inputs()
     if args.limit is not None:

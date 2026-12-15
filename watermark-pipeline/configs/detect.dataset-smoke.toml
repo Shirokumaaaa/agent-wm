@@ -2,10 +2,10 @@
 [plugins.task_source]
 id = "accepted-dataset"
 factory = "watermark_pipeline.plugins.task_sources.accepted_dataset:create"
-accepted_path = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/mixed-245-20261016-bridge/accepted.json"
-run_dir = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/mixed-245-20261016-bridge"
-patch_output_dir = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/dataset-hit-20261106-smoke/patches"
-training_report = "/data1/home/cky/agentwm/artifacts/watermark-sft-qwen3-8b-20261021/build_report.json"
+accepted_path = "${SWEGYM_DETECTION_ACCEPTED_PATH}"
+run_dir = "${SWEGYM_DETECTION_RUN_DIR}"
+patch_output_dir = "${SWEGYM_DETECTION_SMOKE_PATCH_OUTPUT_DIR}"
+training_report = "${SWEGYM_DETECTION_TRAINING_REPORT}"
 limit = 1
 
 [plugins.key_builder]
@@ -27,4 +27,4 @@ algorithm_version = "head-patch-v1"
 
 [detect]
 input_mode = "task_source"
-output_dir = "/data1/home/cky/agentwm/agent-wm/watermark-pipeline/runs/dataset-hit-20261106-smoke/report"
+output_dir = "${SWEGYM_DETECTION_SMOKE_OUTPUT_DIR}"

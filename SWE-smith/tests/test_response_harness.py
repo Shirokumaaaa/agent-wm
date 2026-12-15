@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -86,3 +87,49 @@ def test_finalization_prompt_contains_execution_evidence_without_ground_truth():
     assert "diff --git a/parser.py b/parser.py" in rendered
     assert "Let me inspect the parser." in rendered
     assert "Here is a summary of the work on this task." not in rendered
+
+
+def test_finalizer_omits_tool_choice_when_no_tools_are_sent(monkeypatch):
+    captured = []
+
+    class DummyResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return json.dumps(
+                {
+                    "model": "test-model",
+                    "choices": [
+                        {
+                            "message": {"content": "The fix is complete."},
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 10, "completion_tokens": 4},
+                }
+            ).encode("utf-8")
+
+    def fake_urlopen(request, timeout):
+        captured.append(json.loads(request.data))
+        return DummyResponse()
+
+    monkeypatch.setenv("TEST_FINALIZER_KEY", "test-secret")
+    monkeypatch.setattr("response_harness.urllib.request.urlopen", fake_urlopen)
+    result = generate_final_response(
+        endpoint="https://example.invalid/v1/chat/completions",
+        model="test-model",
+        api_key_env="TEST_FINALIZER_KEY",
+        problem_statement="Fix a parser bug.",
+        trajectory=[{"thought": "Intermediate thought", "action": "ls", "observation": ""}],
+        patch="diff --git a/a.py b/a.py",
+        exit_status="submitted",
+    )
+
+    assert result["status"] == "ok"
+    assert result["response"] == "The fix is complete."
+    assert "tool_choice" not in captured[0]
+    assert "tools" not in captured[0]

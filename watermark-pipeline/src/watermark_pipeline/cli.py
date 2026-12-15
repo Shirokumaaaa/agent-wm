@@ -10,9 +10,11 @@ from pathlib import Path
 from .core.config import load_config
 from .core.orchestrator import Pipeline
 from .core.registry import PluginRegistry
+from .core.runtime_config import load_repo_env
 
 
 def main() -> None:
+    load_repo_env()
     parser = argparse.ArgumentParser(prog="watermark-pipeline")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="execute tasks through configured plugins")
@@ -67,8 +69,33 @@ def main() -> None:
     large.add_argument("--workers", type=int, default=1)
     large.add_argument("--limit", type=int)
     large.add_argument("--allow-partial", action="store_true")
+    v31 = commands.add_parser(
+        "run-swegym-v31",
+        help="build fact-reordered 0.04-margin watermarks with restricted salting",
+    )
+    v31.add_argument("--candidates", type=Path)
+    v31.add_argument("--output-dir", type=Path)
+    v31.add_argument("--carrier-count", type=int)
+    v31.add_argument("--limit", type=int)
+    v31.add_argument("--workers", type=int)
 
     args = parser.parse_args()
+    if args.command == "run-swegym-v31":
+        try:
+            from .core.swegym_v31 import run_swegym_v31
+
+            summary = run_swegym_v31(
+                args.candidates,
+                args.output_dir,
+                carrier_count=args.carrier_count,
+                limit=args.limit,
+                workers=args.workers,
+            )
+        except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(summary, ensure_ascii=False))
+        return
+
     if args.command == "run-swegym-large":
         try:
             from .core.swegym_large import run_swegym_large
